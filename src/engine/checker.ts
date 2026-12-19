@@ -1,0 +1,105 @@
+// src/engine/checker.ts
+// Decides whether the player's code solves a challenge, and if not, says why in plain words.
+import { runPython, type RunResult } from "./runner";
+import type { Challenge, ChallengeTest } from "../types";
+
+export type CheckResult = {
+  passed: boolean;
+  reason?: string; // the first problem found, written for the player
+  run?: RunResult; // the run to show in the console (the failing one, or the last one)
+};
+
+// Runs every test for a challenge. Stops at the first problem.
+export async function checkChallenge(challenge: Challenge, playerCode: string): Promise<CheckResult> {
+  let lastRun: RunResult | undefined;
+
+  for (const test of challenge.tests) {
+    const setup = fillPlaceholders(challenge.setup ?? "", test.values ?? {});
+    const fullCode = setup ? setup + "\n" + playerCode : playerCode;
+    const varNames = Object.keys(test.expectVars ?? {});
+
+    const run = await runPython(fullCode, varNames);
+    lastRun = run;
+
+    const problem = findProblem(challenge, test, run);
+    if (problem) {
+      return { passed: false, reason: whenPrefix(test) + problem, run };
+    }
+  }
+
+  // All tests passed. Now make sure the player used the required idea (e.g. a for loop).
+  if (challenge.mustContain && !playerCode.includes(challenge.mustContain)) {
+    return {
+      passed: false,
+      reason: challenge.mustContainMessage ?? `Your code needs to use ${challenge.mustContain}.`,
+      run: lastRun,
+    };
+  }
+
+  return { passed: true, run: lastRun };
+}
+
+// Replaces {name} in the setup code with the test's value for name.
+// Braces with no matching value are left alone, so Python like f"{x}" survives.
+function fillPlaceholders(setup: string, values: Record<string, string | number>): string {
+  return setup.replace(/\{(\w+)\}/g, (match, key: string) =>
+    Object.hasOwn(values, key) ? String(values[key]) : match,
+  );
+}
+
+// Looks at one run and returns the first thing wrong with it, or null if it's all good.
+function findProblem(challenge: Challenge, test: ChallengeTest, run: RunResult): string | null {
+  if (run.timedOut) {
+    return challenge.timeoutMessage ?? run.error ?? "Your code took too long to finish.";
+  }
+  if (!run.ok) {
+    return "Your code hit an error. Check the console below for details.";
+  }
+
+  if (test.expectOutput !== undefined) {
+    const actual = run.output.trim();
+    const expected = test.expectOutput.trim();
+    if (actual !== expected) {
+      if (actual === "") return `Nothing was printed. Expected: ${expected}`;
+      return `Expected the output "${expected}", but got "${actual}".`;
+    }
+  }
+
+  for (const [name, expected] of Object.entries(test.expectVars ?? {})) {
+    const actual = run.vars?.[name];
+    if (!actual || !actual.found) {
+      return `There's no variable called ${name} yet.`;
+    }
+    if (actual.type !== expected.type || actual.value !== expected.value) {
+      return `${name} should be ${describe(expected.type, expected.value)}, but it's ${describe(actual.type, actual.value)}.`;
+    }
+  }
+
+  return null;
+}
+
+// Turns a Python type and value into friendly words, e.g. "the text 'Noor'".
+function describe(type: string, value: string | number | boolean | null): string {
+  switch (type) {
+    case "str":
+      return `the text '${value}'`;
+    case "int":
+      return `the number ${value}`;
+    case "float":
+      // 12.0 arrives in JavaScript as 12, so add the ".0" back to show it's a decimal.
+      return `the number ${Number.isInteger(value) ? `${value}.0` : value}`;
+    case "bool":
+      return value ? "True" : "False";
+    case "NoneType":
+      return "None";
+    default:
+      return `a ${type}: ${value}`;
+  }
+}
+
+// For tests with values, says which case failed, e.g. "When health = 50: ".
+function whenPrefix(test: ChallengeTest): string {
+  const entries = Object.entries(test.values ?? {});
+  if (entries.length === 0) return "";
+  return `When ${entries.map(([key, value]) => `${key} = ${value}`).join(", ")}: `;
+}

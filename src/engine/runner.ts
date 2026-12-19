@@ -1,11 +1,13 @@
 // src/engine/runner.ts
-// The game's connection to the Python worker. Sends code, enforces the time limit. 
+// The game's connection to the Python worker. Sends code, enforces the time limit.
+import type { VarInfo } from "../types";
 
 export type RunResult = {
     ok: boolean;
     output: string;
     error?: string;
     timedOut?: boolean;
+    vars?: Record<string, VarInfo>; // only filled in when readVars was given and the code ran without errors
 };
 
 const TIME_LIMIT_MS = 2000;
@@ -41,7 +43,8 @@ export function whenReady(): Promise<void> {
 }
 
 // Runs player code. Ends with a result, or a time-out after 2 seconds.
-export async function runPython(code: string): Promise<RunResult> {
+// readVars: names of variables to read back after the code finishes.
+export async function runPython(code: string, readVars: string[] = []): Promise<RunResult> {
     await readyPromise;
 
     return new Promise((resolve) => {
@@ -61,11 +64,16 @@ export async function runPython(code: string): Promise<RunResult> {
             if (event.data.type !== "result") return;
             clearTimeout(timer);
             worker.removeEventListener("message", onMessage);
-            resolve({ ok: event.data.ok, output: event.data.output, error: event.data.error });
+            resolve({
+                ok: event.data.ok,
+                output: event.data.output,
+                error: event.data.error,
+                vars: event.data.vars,
+            });
 
         };
 
         worker.addEventListener("message", onMessage);
-        worker.postMessage({ code });
+        worker.postMessage({ code, readVars });
     });
 }
