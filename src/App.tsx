@@ -5,6 +5,7 @@ import { whenReady } from "./engine/runner";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import type { Challenge } from "./types";
 import "./App.css";
+import "./styles/comic.css";
 
 // Hard-coded for now. This will move into src/content/episode1.json.
 const CHALLENGE_1: Challenge = {
@@ -41,9 +42,9 @@ function App() {
   }, []);
 
   return (
-    <main style={{ padding: "24px 16px", fontFamily: "monospace", textAlign: "left" }}>
-      <h1>THE LAST COMMIT</h1>
-      <p style={{ marginBottom: 24 }}>{status}</p>
+    <main className="app">
+      <h1 className="app-title">THE LAST COMMIT</h1>
+      <p className="status">{status}</p>
 
       <ChallengeScreen challenge={CHALLENGE_1} />
     </main>

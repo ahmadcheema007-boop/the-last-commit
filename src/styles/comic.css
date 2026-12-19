@@ -1,0 +1,205 @@
+/* src/styles/comic.css
+   The game's comic-book look. Loaded after the Vite starter CSS, so these rules win. */
+
+/* ---------- Palette and fonts in one place ---------- */
+:root {
+  --night: #0f1626;
+  --ink: #000;
+  --paper: #f2ebdd;
+  --caption: #f5d547;
+  --amber: #f0a020;
+  --granted: #2ebd59;
+  --danger: #d62839;
+  --text-light: #e8e6e1;
+  --text-dark: #1a1a1a;
+  --font-title: "Bangers", "Impact", sans-serif;
+  --font-body: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  /* Night sky with a faint halftone dot grid painted on top. */
+  background-color: var(--night);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.6px);
+  background-size: 7px 7px;
+  color: var(--text-light);
+  color-scheme: dark;
+  font-family: var(--font-body);
+}
+
+/* Undo the Vite starter's centered, bordered column. */
+#root {
+  border-inline: none;
+  text-align: left;
+}
+
+/* ---------- Page header ---------- */
+.app {
+  padding: 24px 16px 48px;
+}
+
+.app-title {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(44px, 8vw, 76px);
+  letter-spacing: 2px;
+  line-height: 1;
+  color: var(--text-light);
+  text-shadow: 4px 4px 0 var(--ink);
+  margin: 8px 0 12px;
+}
+
+.status {
+  color: var(--amber);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+/* ---------- Two-column challenge layout ---------- */
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 32px;
+  align-items: start;
+}
+
+/* ---------- Left column: comic panel ---------- */
+.panel {
+  background: var(--paper);
+  color: var(--text-dark);
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  padding: 20px;
+}
+
+.panel-title {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 34px;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  color: var(--night);
+  margin: 0 0 16px;
+}
+
+.caption {
+  background: var(--caption);
+  color: var(--text-dark);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.lesson-heading {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 24px 0 8px;
+}
+
+.lesson {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ---------- Right column: Archive terminal ---------- */
+.terminal {
+  min-width: 0; /* lets Monaco shrink inside the grid instead of overflowing */
+}
+
+.terminal-header {
+  background: var(--ink);
+  color: var(--amber);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  padding: 8px 12px;
+  border: 3px solid var(--ink);
+  border-bottom: none;
+}
+
+.editor-frame {
+  border: 3px solid var(--ink);
+}
+
+.run-button {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--amber);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 10px 28px;
+  margin: 16px 0;
+  cursor: pointer;
+  transition: transform 60ms, box-shadow 60ms;
+}
+
+/* Press effect: the button slides into its own shadow. */
+.run-button:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.run-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.run-button:focus-visible {
+  outline: 3px solid var(--caption);
+  outline-offset: 3px;
+}
+
+/* ---------- Verdicts ---------- */
+.stamp {
+  display: inline-block;
+  font-family: var(--font-title);
+  font-size: 34px;
+  letter-spacing: 3px;
+  color: var(--granted);
+  border: 5px solid var(--granted);
+  border-radius: 6px;
+  padding: 2px 18px;
+  margin: 0 0 16px 4px;
+  transform: rotate(-2deg);
+  background: rgba(46, 189, 89, 0.08);
+}
+
+.fail-caption {
+  background: var(--danger);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.5;
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+
+/* ---------- Output console ---------- */
+.console {
+  background: #05080f;
+  color: var(--text-light);
+  border: 2px solid var(--amber);
+  box-shadow: 0 0 14px rgba(240, 160, 32, 0.25);
+  padding: 12px;
+  min-height: 80px;
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+.console pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+
+.console-error {
+  color: #ff6b6b;
+}
