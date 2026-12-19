@@ -23,6 +23,7 @@ export type Challenge = {
   lesson: string;
   starter: string;
   setup?: string;
+  setupPreview?: string; // read-only lines shown above the editor, e.g. "time = 2359"
   tests: ChallengeTest[];
   hints: string[];
   mustContain?: string;

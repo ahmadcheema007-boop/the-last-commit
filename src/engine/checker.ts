@@ -28,7 +28,7 @@ export async function checkChallenge(challenge: Challenge, playerCode: string): 
   }
 
   // All tests passed. Now make sure the player used the required idea (e.g. a for loop).
-  if (challenge.mustContain && !playerCode.includes(challenge.mustContain)) {
+  if (challenge.mustContain && !containsWord(playerCode, challenge.mustContain)) {
     return {
       passed: false,
       reason: challenge.mustContainMessage ?? `Your code needs to use ${challenge.mustContain}.`,
@@ -37,6 +37,16 @@ export async function checkChallenge(challenge: Challenge, playerCode: string): 
   }
 
   return { passed: true, run: lastRun };
+}
+
+// True if `word` appears in `code` as a whole word: "for" matches "for i in ..."
+// but not "format" or "before". A boundary is only required on a side of `word`
+// that is a letter, digit or underscore, so symbols like "+=" still work.
+function containsWord(code: string, word: string): boolean {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const start = /^\w/.test(word) ? "(?<!\\w)" : "";
+  const end = /\w$/.test(word) ? "(?!\\w)" : "";
+  return new RegExp(start + escaped + end).test(code);
 }
 
 // Replaces {name} in the setup code with the test's value for name.

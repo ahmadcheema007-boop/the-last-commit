@@ -1,38 +1,19 @@
 // src/App.tsx
-// TEMPORARY: shows Challenge 1 hard-coded. Later the episode data will drive this.
+// TEMPORARY: steps through Episode 1's challenges. Story scenes will slot in later.
 import { useEffect, useState } from "react";
 import { whenReady } from "./engine/runner";
 import ChallengeScreen from "./screens/ChallengeScreen";
+import episode1 from "./content/episode1.json";
 import type { Challenge } from "./types";
 import "./App.css";
 import "./styles/comic.css";
 
-// Hard-coded for now. This will move into src/content/episode1.json.
-const CHALLENGE_1: Challenge = {
-  id: "e1-c1",
-  title: "Restore Noor's record",
-  goal: "The Static scrambled Noor's identity record. Fix the three variables so the Archive recognizes her again.",
-  lesson:
-    'Everything in the Archive is stored in variables. A variable is a labeled box: name = "Noor" puts the text Noor in a box called name. Text goes in quotes. Numbers don\'t.',
-  starter: `# The Static scrambled Noor's record. Put each value in the right box.
-name = 12
-age = "Noor"
-loop_count = "too many"
-`,
-  tests: [
-    {
-      expectVars: {
-        name: { value: "Noor", type: "str" },
-        age: { value: 12, type: "int" },
-        loop_count: { value: 0, type: "int" },
-      },
-    },
-  ],
-  hints: [],
-};
+// The type annotation makes TypeScript check the JSON against the Challenge type at build time.
+const challenges: Challenge[] = episode1.challenges;
 
 function App() {
   const [status, setStatus] = useState("Archive loading...");
+  const [index, setIndex] = useState(0); // which challenge we're on; equals challenges.length when done
 
   // When the page opens, wait for Python and update the status line.
   useEffect(() => {
@@ -41,12 +22,30 @@ function App() {
       .catch((err) => setStatus("Archive failed to load: " + String(err)));
   }, []);
 
+  const challenge = challenges[index]; // undefined once every challenge is done
+
   return (
     <main className="app">
       <h1 className="app-title">THE LAST COMMIT</h1>
       <p className="status">{status}</p>
 
-      <ChallengeScreen challenge={CHALLENGE_1} />
+      {challenge ? (
+        <>
+          <p className="challenge-count">
+            Challenge {index + 1} of {challenges.length}
+          </p>
+          <ChallengeScreen
+            key={challenge.id}
+            challenge={challenge}
+            onNext={() => setIndex(index + 1)}
+          />
+        </>
+      ) : (
+        <div className="panel complete">
+          <h2 className="panel-title">Episode 1 challenges complete</h2>
+          <p className="caption">The Archive recognizes you. More of the story is coming.</p>
+        </div>
+      )}
     </main>
   );
 }

@@ -54,6 +54,14 @@
   margin-bottom: 28px;
 }
 
+.challenge-count {
+  font-family: var(--font-title);
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--caption);
+  margin-bottom: 12px;
+}
+
 /* ---------- Two-column challenge layout ---------- */
 .challenge-grid {
   display: grid;
@@ -123,6 +131,28 @@
   border: 3px solid var(--ink);
 }
 
+/* Locked starting values from the Archive, shown above the editor. */
+.setup-preview {
+  background: #161616;
+  border-bottom: 1px dashed #444;
+  padding: 10px 14px 8px;
+}
+
+.setup-preview pre {
+  margin: 0;
+  color: #7d8597;
+  font-family: var(--font-body);
+  font-size: 15px;
+  user-select: none;
+}
+
+.setup-note {
+  margin-top: 6px;
+  font-size: 12px;
+  font-style: italic;
+  color: #8a8a8a;
+}
+
 .run-button {
   font-family: var(--font-body);
   font-weight: 700;
@@ -168,6 +198,27 @@
   margin: 0 0 16px 4px;
   transform: rotate(-2deg);
   background: rgba(46, 189, 89, 0.08);
+}
+
+.verdict-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.verdict-row .stamp,
+.verdict-row .next-button {
+  margin: 0;
+}
+
+.next-button {
+  background: var(--granted);
+}
+
+.complete {
+  max-width: 640px;
 }
 
 .fail-caption {

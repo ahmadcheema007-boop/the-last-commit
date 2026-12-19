@@ -1,0 +1,80 @@
+{
+  "challenges": [
+    {
+      "id": "e1-c1",
+      "title": "Restore Noor's record",
+      "goal": "The Static scrambled Noor's identity record. Fix the three variables so the Archive recognizes her again.",
+      "lesson": "Everything in the Archive is stored in variables. A variable is a labeled box: name = \"Noor\" puts the text Noor in a box called name. Text goes in quotes. Numbers don't.",
+      "starter": "# The Static scrambled Noor's record. Put each value in the right box.\nname = 12\nage = \"Noor\"\nloop_count = \"too many\"\n",
+      "tests": [
+        {
+          "expectVars": {
+            "name": { "value": "Noor", "type": "str" },
+            "age": { "value": 12, "type": "int" },
+            "loop_count": { "value": 0, "type": "int" }
+          }
+        }
+      ],
+      "hints": [
+        "Text goes inside quotes. Numbers don't.",
+        "name should hold her name, age her age, and loop_count should start at 0.",
+        "name = \"Noor\"\nage = 12\nloop_count = 0"
+      ]
+    },
+    {
+      "id": "e1-c2",
+      "title": "Build the gate",
+      "goal": "ZERO's loop has no exit, so write one: a gate that opens only at midnight when Noor is awake.",
+      "lesson": "if asks a yes-or-no question. If the answer is yes, the code inside runs. If not, else runs instead. == means 'is equal to'. and means both things must be true.",
+      "setup": "time = {time}\nnoor_awake = {noor_awake}",
+      "setupPreview": "time = 2359\nnoor_awake = False",
+      "starter": "# If time is 0 AND noor_awake is True, print \"GATE OPEN\"\n# Otherwise, print \"GATE LOCKED\"\n",
+      "tests": [
+        { "values": { "time": 0, "noor_awake": "True" }, "expectOutput": "GATE OPEN" },
+        { "values": { "time": 0, "noor_awake": "False" }, "expectOutput": "GATE LOCKED" },
+        { "values": { "time": 2359, "noor_awake": "True" }, "expectOutput": "GATE LOCKED" },
+        { "values": { "time": 2359, "noor_awake": "False" }, "expectOutput": "GATE LOCKED" }
+      ],
+      "hints": [
+        "You need to check two things at once. Which word joins them?",
+        "if a and b: runs only when both a and b are true.",
+        "if time == 0 and noor_awake:\n    print(\"GATE OPEN\")\nelse:\n    print(\"GATE LOCKED\")"
+      ]
+    },
+    {
+      "id": "e1-c3",
+      "title": "Make time move",
+      "goal": "Move the frozen minute forward, one second at a time, until it ends.",
+      "lesson": "A while loop repeats as long as its condition is true. ZERO wrote while True, which can never be false. A good loop needs something inside it that changes, so one day the condition becomes false.",
+      "starter": "seconds = 0\n\nwhile seconds < 60:\n    # Step 1: print the current value of seconds\n    # Step 2: move time forward by adding 1 to seconds\n    pass\n",
+      "tests": [
+        {
+          "expectOutput": "0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59"
+        }
+      ],
+      "timeoutMessage": "Your loop never changed its condition. Now you know how Noor feels.",
+      "hints": [
+        "What has to change inside the loop for seconds < 60 to become false?",
+        "seconds = seconds + 1 (or seconds += 1) adds 1 each time.",
+        "while seconds < 60:\n    print(seconds)\n    seconds += 1"
+      ]
+    },
+    {
+      "id": "e1-c4",
+      "title": "Five blinks",
+      "goal": "Make BOLT blink five times to tell Noor you're here.",
+      "lesson": "A while loop runs until something changes. A for loop runs a set number of times. for i in range(1, 6): counts 1, 2, 3, 4, 5. The last number is where it stops.",
+      "starter": "# Make BOLT blink 5 times.\n# Print \"BLINK 1\" through \"BLINK 5\", each on its own line.\n",
+      "tests": [
+        { "expectOutput": "BLINK 1\nBLINK 2\nBLINK 3\nBLINK 4\nBLINK 5" }
+      ],
+      "mustContain": "for",
+      "mustContainMessage": "Sure, for five. What about five thousand? Use a loop.",
+      "hints": [
+        "Which loop runs a set number of times?",
+        "range(1, 6) gives 1 to 5. print(\"BLINK\", i) prints both together.",
+        "for i in range(1, 6):\n    print(\"BLINK\", i)"
+      ]
+    }
+  ]
+}

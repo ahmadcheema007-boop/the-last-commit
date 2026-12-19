@@ -7,9 +7,10 @@ import type { Challenge } from "../types";
 
 type ChallengeScreenProps = {
   challenge: Challenge;
+  onNext: () => void; // called when the player clicks Next after passing
 };
 
-function ChallengeScreen({ challenge }: ChallengeScreenProps) {
+function ChallengeScreen({ challenge, onNext }: ChallengeScreenProps) {
   const [code, setCode] = useState(challenge.starter);
   const [check, setCheck] = useState<CheckResult | null>(null);
   const [running, setRunning] = useState(false);
@@ -46,6 +47,14 @@ function ChallengeScreen({ challenge }: ChallengeScreenProps) {
       <section className="terminal">
         <div className="terminal-header">ARCHIVE // TERMINAL</div>
         <div className="editor-frame">
+          {challenge.setupPreview && (
+            <div className="setup-preview">
+              <pre>{challenge.setupPreview}</pre>
+              <p className="setup-note">
+                🔒 Set by the Archive. It will test different values.
+              </p>
+            </div>
+          )}
           <Editor
             height="300px"
             language="python"
@@ -73,7 +82,12 @@ function ChallengeScreen({ challenge }: ChallengeScreenProps) {
 
         {check &&
           (check.passed ? (
-            <div className="stamp">ACCESS GRANTED</div>
+            <div className="verdict-row">
+              <div className="stamp">ACCESS GRANTED</div>
+              <button className="run-button next-button" onClick={onNext}>
+                Next
+              </button>
+            </div>
           ) : (
             <div className="fail-caption">{check.reason}</div>
           ))}
