@@ -1,6 +1,7 @@
 // src/App.tsx
 // TEMPORARY test screen for Session 1: proves the Python engine works.
 import { useEffect, useState } from "react";
+import Editor from "@monaco-editor/react";
 import { runPython, whenReady, type RunResult } from "./engine/runner";
 import "./App.css";
 
@@ -34,12 +35,13 @@ function App() {
       <h1>THE LAST COMMIT</h1>
       <p>{status}</p>
 
-      <textarea
+      <Editor
+        height="300px"
+        language="python"
+        theme="vs-dark"
         value={code}
-        onChange={(e) => setCode(e.target.value)}
-        rows={8}
-        spellCheck={false}
-        style={{ width: "100%", fontFamily: "monospace", fontSize: 16 }}
+        onChange={(value) => setCode(value ?? "")}
+        options={{ fontSize: 16, minimap: { enabled: false } }}
       />
 
       <button onClick={handleRun} disabled={running}>
