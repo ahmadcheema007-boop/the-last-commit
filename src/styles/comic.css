@@ -254,3 +254,222 @@
 .console-error {
   color: #ff6b6b;
 }
+
+
+/* ---------- Story: captions and speech bubbles ---------- */
+.story-caption {
+  display: inline-block;
+  max-width: 520px;
+  background: var(--caption);
+  color: var(--text-dark);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.bubble {
+  position: relative;
+  max-width: 460px;
+  background: #fff;
+  color: var(--text-dark);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  padding: 10px 16px 12px;
+  margin-bottom: 18px;
+}
+
+/* The tail: a small rotated square peeking out under the bubble. */
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  width: 20px;
+  height: 20px;
+  background: inherit;
+  border-right: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+.bubble-left::after { left: 28px; }
+.bubble-right::after { right: 28px; }
+
+.bubble-name {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 18px;
+  letter-spacing: 1px;
+  margin-bottom: 2px;
+}
+
+.bubble-text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ECHO speaks in Archive amber. */
+.bubble-echo {
+  background: #1a1206;
+  color: var(--amber);
+  border-color: var(--amber);
+}
+.bubble-echo::after { border-color: var(--amber); }
+
+/* ZERO speaks in red terminal text. */
+.bubble-zero {
+  background: #000;
+  color: #ff3b3b;
+  border-color: #ff3b3b;
+  border-radius: 4px;
+  font-family: var(--font-body);
+}
+.bubble-zero::after { border-color: #ff3b3b; }
+
+
+/* ---------- Story: comic panels ---------- */
+.story-panel {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  min-height: 260px;
+  padding: 20px;
+  margin-bottom: 24px;
+  background: #1c2640;
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  overflow: hidden;
+}
+
+/* Portrait on the right: flip the order of the row. */
+.side-right {
+  flex-direction: row-reverse;
+}
+
+.portrait-frame {
+  flex-shrink: 0;
+  width: 220px;
+  height: 260px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  background: #0b0f1a;
+}
+
+.portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.6s ease;
+}
+
+/* Camera shots: zoom into the same image. */
+.shot-close .portrait {
+  transform: scale(1.6);
+  transform-origin: 50% 25%;
+}
+.shot-extreme .portrait {
+  transform: scale(2.6);
+  transform-origin: 50% 30%;
+}
+
+.portrait-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 20px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-light);
+  border: 2px dashed #445;
+}
+
+.panel-words {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.side-right .panel-words {
+  align-items: flex-end;
+}
+
+/* A full illustration filling the panel behind the words. */
+.hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.panel-code {
+  margin: 0;
+  padding: 10px 14px;
+  background: #000;
+  color: #3dff7a;
+  border: 2px solid #222;
+  font-family: var(--font-body);
+  font-size: 18px;
+}
+
+/* Comic sound effects like KRRRANG. */
+.sfx {
+  display: inline-block;
+  font-family: var(--font-title);
+  font-size: 56px;
+  letter-spacing: 2px;
+  color: #fff;
+  -webkit-text-stroke: 2px var(--ink);
+  text-shadow: 4px 4px 0 var(--ink);
+  transform: rotate(-6deg);
+}
+
+/* On narrow screens, stack the portrait above the words. */
+@media (max-width: 640px) {
+  .story-panel,
+  .side-right {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ---------- Story screen ---------- */
+.story-screen {
+  max-width: 900px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.scene-heading {
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--amber);
+}
+
+.story-hint {
+  font-family: var(--font-title);
+  font-size: 20px;
+  letter-spacing: 2px;
+  color: var(--caption);
+  animation: hint-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes hint-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
