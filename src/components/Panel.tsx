@@ -29,6 +29,14 @@ function Portrait({ speaker, expression }: { speaker: CharacterId; expression: s
   );
 }
 
+// A full-panel hero image. If the file isn't there yet, show nothing
+// (the panel's words still display normally).
+function HeroImage({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return <img className="hero-image" src={src} alt="" onError={() => setFailed(true)} />;
+}
+
 type PanelProps = {
   panel: StoryPanel;
 };
@@ -47,7 +55,7 @@ function Panel({ panel }: PanelProps) {
 
   return (
     <div className={`story-panel side-${side}`}>
-      {panel.image && <img className="hero-image" src={panel.image} alt="" />}
+      {panel.image && <HeroImage key={panel.image} src={panel.image} />}
 
       {showPortrait && panel.speaker && (
         <div className={`portrait-frame shot-${shot}`}>

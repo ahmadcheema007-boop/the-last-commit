@@ -473,3 +473,8 @@
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
 }
+
+/* Panels with no portrait and no hero image don't need the extra height. */
+.story-panel:not(:has(.portrait-frame, .hero-image)) {
+  min-height: auto;
+}

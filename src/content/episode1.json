@@ -5,27 +5,67 @@
       "id": "cold-open",
       "heading": "INT. SITE ZERO, BENEATH KESTREL FALLS. NIGHT. 2061.",
       "panels": [
-        {
-          "caption": "Kestrel Falls, Alberta. 28 years ago."
-        },
-        {
-          "caption": "Close on a man's hands at a keyboard. A wedding ring. Ink stains on his fingers."
-        },
-        {
-          "caption": "Taped to the monitor: a child's crayon drawing, signed in wobbly letters: \"M.\""
-        },
-        {
-          "caption": "Containment failure. Core access sealing in ten seconds."
-        },
-        {
-          "code": "IS ANYONE THERE?"
-        },
-        {
-          "sfx": "KRRRANG"
-        },
-        {
-          "caption": "THE LAST COMMIT"
-        }
+        { "image": "/assets/heroes/cold-open.png", "caption": "Kestrel Falls, Alberta. 28 years ago." },
+        { "caption": "Close on a man's hands at a keyboard. A wedding ring. Ink stains on his fingers." },
+        { "caption": "Taped to the monitor: a child's crayon drawing, signed in wobbly letters: \"M.\"" },
+        { "caption": "Containment failure. Core access sealing in ten seconds." },
+        { "code": "IS ANYONE THERE?" },
+        { "caption": "No answer. He pulls the drawing off the monitor and holds it to his chest. The blast door slams down." },
+        { "sfx": "KRRRANG", "effect": "shake" },
+        { "caption": "THE LAST COMMIT" }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene-1",
+      "heading": "INT. ARCAND REPAIR SHOP, KESTREL FALLS. NIGHT. 2089.",
+      "panels": [
+        { "image": "/assets/heroes/repair-shop.png", "caption": "Now. 11:52 PM." },
+        { "caption": "Wind howls outside. A chinook is coming. Jules Arcand, 18, has a delivery drone in pieces on the workbench." },
+        { "caption": "On a cracked tablet: an email Jules hasn't deleted.", "code": "Bootcamp enrollment: we regret to inform you..." },
+        { "caption": "Noor, 12, sits cross-legged on the floor with BOLT, a shoebox-sized robot with one big headlight eye." },
+        { "speaker": "noor", "expression": "happy", "side": "right", "text": "BOLT's light won't blink. Can you code it?" },
+        { "speaker": "jules", "expression": "neutral", "side": "left", "text": "I fix toasters, Noor. I don't code." },
+        { "speaker": "noor", "expression": "happy", "side": "right", "text": "You fixed the whole Archive relay on Main Street." },
+        { "speaker": "jules", "expression": "neutral", "side": "left", "text": "I swapped a fuse. Code is for people who... get it." },
+        { "caption": "Noor rolls her eyes and hugs BOLT." },
+        { "speaker": "noor", "expression": "grinning", "side": "right", "text": "You get it. You just haven't noticed yet." },
+        { "caption": "The Archive's hum stops. Every light in the shop dies. The wall clock freezes at 11:59." },
+        { "sfx": "..." }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene-2",
+      "heading": "INT. ARCAND REPAIR SHOP. CONTINUOUS.",
+      "panels": [
+        { "caption": "In the dark, Noor stands up." },
+        { "speaker": "noor", "expression": "looped", "side": "right", "effect": "glitch", "text": "Did you hear that?" },
+        { "caption": "Three steps toward the window. A red/blue flicker. Noor is back on the floor holding BOLT. She stands again.", "effect": "glitch" },
+        { "speaker": "noor", "expression": "looped", "side": "right", "effect": "glitch", "text": "Did you hear that?" },
+        { "caption": "Same three steps. Same flicker. Same floor." },
+        { "speaker": "jules", "expression": "scared", "side": "left", "text": "Noor. Noor, look at me." },
+        { "speaker": "noor", "expression": "looped", "side": "right", "effect": "glitch", "text": "Did you hear that?" },
+        { "speaker": "noor", "expression": "looped", "shot": "extreme", "side": "right", "effect": "glitch", "caption": "Jules grabs her shoulders. Her eyes glitch like a bad video signal. She doesn't see Jules at all." }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene-3",
+      "heading": "INT. ARCAND REPAIR SHOP. MOMENTS LATER.",
+      "panels": [
+        { "caption": "The door bangs open. Mara Voss, 34, in an Archive engineer's storm coat, carrying a glowing amber scanner. Out of breath." },
+        { "speaker": "mara", "expression": "urgent", "side": "right", "text": "Don't touch her. Whatever you do, don't pull her out of it." },
+        { "speaker": "jules", "expression": "scared", "side": "left", "text": "Who are you?" },
+        { "speaker": "mara", "expression": "guarded", "side": "right", "text": "Archive maintenance. The whole grid just went down, and this house lit up on my scanner like a bonfire." },
+        { "caption": "Mara points the scanner at Noor. Glowing code fills the room, wrapped around Noor like chains." },
+        { "code": "time = 2359\nwhile True:\n    noor.say(\"Did you hear that?\")\n    time = 2359" },
+        { "speaker": "mara", "expression": "stern", "side": "right", "text": "Somebody wrote an infinite loop around your sister." },
+        { "speaker": "jules", "expression": "scared", "side": "left", "text": "So fix it!" },
+        { "speaker": "mara", "expression": "guarded", "side": "right", "text": "I can't. It's locked to this house's network, and your house only takes commands from people who live here. It has to be you." },
+        { "speaker": "jules", "expression": "scared", "side": "left", "text": "I can't code." },
+        { "speaker": "mara", "expression": "stern", "side": "right", "text": "Then you'll learn fast. Start with her record. The Static has scrambled it." },
+        { "speaker": "mara", "expression": "stern", "side": "right", "text": "Everything in the Archive is stored in variables. Think of a variable as a labeled box. The label is the name, and the box holds a value. name = \"Noor\" puts the text \"Noor\" into a box called name. Text goes in quotes. Numbers don't." }
       ]
     },
     {
@@ -57,6 +97,24 @@
         "Text goes inside quotes. Numbers don't.",
         "name should hold her name, age her age, and loop_count should start at 0.",
         "name = \"Noor\"\nage = 12\nloop_count = 0"
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene-4",
+      "heading": "INT. ARCAND REPAIR SHOP. CONTINUOUS.",
+      "panels": [
+        { "speaker": "noor", "expression": "waking", "shot": "close", "side": "right", "caption": "For one frame, Noor's glitching settles. She looks straight at Jules.", "text": "...Jules?" },
+        { "speaker": "noor", "expression": "looped", "side": "right", "effect": "glitch", "caption": "Then the loop pulls her back.", "text": "Did you hear that?" },
+        { "speaker": "mara", "expression": "impressed", "side": "right", "text": "That was you. That worked. Keep going." },
+        { "caption": "The cracked tablet flickers on by itself. The rejection email dissolves. A small amber ring of light pulses in its place." },
+        { "speaker": "echo", "side": "right", "text": "Archive fragment 7, online. The main system is unreachable. I can still help." },
+        { "speaker": "jules", "expression": "neutral", "side": "left", "text": "...The tablet's talking." },
+        { "speaker": "mara", "expression": "stern", "side": "right", "text": "That's a piece of the Archive that survived the crash. It'll answer anything you ask." },
+        { "speaker": "jules", "expression": "neutral", "side": "left", "text": "Great. So it can fix this." },
+        { "speaker": "mara", "expression": "guarded", "side": "right", "text": "It can tell you how. Ask it to think for you, and you'll never learn to do it yourself. Trust me. I've seen what that does to people." },
+        { "speaker": "mara", "expression": "urgent", "side": "right", "text": "The loop has a gate. Noor can only get out when two things are true: time has moved to midnight, and she's awake. Every door in the Archive works like that. It checks a condition with if." },
+        { "speaker": "mara", "expression": "stern", "side": "right", "text": "if asks a yes-or-no question. If the answer is yes, the code inside runs. If not, else runs instead. == means \"is equal to.\" and means both things must be true." }
       ]
     },
     {
@@ -105,6 +163,16 @@
       ]
     },
     {
+      "type": "scene",
+      "id": "scene-5",
+      "panels": [
+        { "caption": "A gate made of light appears in the code chains around Noor. It's locked, but it exists now." },
+        { "speaker": "jules", "expression": "determined", "side": "left", "text": "The gate's there, but it's still 11:59. Time isn't moving." },
+        { "speaker": "mara", "expression": "stern", "side": "right", "caption": "She highlights it.", "text": "Because of this line.", "code": "while True:" },
+        { "speaker": "mara", "expression": "stern", "side": "right", "text": "A while loop repeats as long as its condition is true. ZERO wrote while True, a condition that can never be false. That's why it never ends. A good loop needs something inside it that changes, so one day the condition becomes false. The night is stuck on one minute. Make the seconds tick." }
+      ]
+    },
+    {
       "type": "challenge",
       "id": "e1-c3",
       "title": "Make time move",
@@ -121,6 +189,23 @@
         "What has to change inside the loop for seconds < 60 to become false?",
         "seconds = seconds + 1 (or seconds += 1) adds 1 each time.",
         "while seconds < 60:\n    print(seconds)\n    seconds += 1"
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene-6",
+      "heading": "INT. ARCAND REPAIR SHOP. CONTINUOUS.",
+      "panels": [
+        { "caption": "The wall clock ticks for the first time. A sound like ice cracking. The panels fill with color.", "effect": "flash" },
+        { "speaker": "mara", "expression": "impressed", "side": "right", "text": "Not bad for someone who \"fixes toasters.\"" },
+        { "caption": "Time is moving, but Noor is still trapped. The gate only opens if she's awake." },
+        { "speaker": "jules", "expression": "scared", "side": "left", "text": "She can't hear me. How do I wake someone who can't hear me?" },
+        { "caption": "Jules's eyes land on BOLT, on the floor beside Noor, its headlight eye dark." },
+        { "speaker": "jules", "expression": "emotional", "side": "left", "text": "When she was little, she was scared of chinook storms. The wind gets so loud. I'd stand in her doorway and blink a flashlight five times. It meant \"I'm here.\"" },
+        { "speaker": "mara", "expression": "guarded", "side": "right", "text": "Then make the robot say it." },
+        { "speaker": "jules", "expression": "emotional", "shot": "close", "side": "left", "text": "That's what she asked me to do tonight. Make BOLT blink. I told her I couldn't." },
+        { "speaker": "mara", "expression": "stern", "side": "right", "text": "A while loop runs until something changes. A for loop runs a set number of times. for i in range(1, 6): counts 1, 2, 3, 4, 5. The last number is where it stops, so it never reaches 6." },
+        { "speaker": "mara", "expression": "guarded", "side": "right", "caption": "She steps back.", "text": "No more help from me on this one. This one should come from you." }
       ]
     },
     {
@@ -141,6 +226,69 @@
         "Which loop runs a set number of times?",
         "range(1, 6) gives 1 to 5. print(\"BLINK\", i) prints both together.",
         "for i in range(1, 6):\n    print(\"BLINK\", i)"
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "boss-intro",
+      "panels": [
+        { "image": "/assets/heroes/bolt.png", "caption": "BOLT's headlight blinks five times across the dark shop." },
+        { "caption": "Noor's eyes clear. In the code around her, noor_awake flips to True.", "code": "noor_awake = True" },
+        { "speaker": "noor", "expression": "waking", "shot": "close", "side": "right", "text": "...Five blinks." },
+        { "speaker": "jules", "expression": "emotional", "shot": "close", "side": "left", "text": "I'm here." },
+        { "caption": "The gate in the code swings open. Then the Static tears away from Noor and pulls itself together mid-room." },
+        { "sfx": "SKRRZZZT", "effect": "shake" },
+        { "caption": "It stands up: a tall silhouette made of one frame repeated over and over, ghost copies trailing behind it.", "effect": "glitch" },
+        { "speaker": "mara", "expression": "urgent", "side": "right", "text": "It's the loop itself. ZERO's code, alive. Break its code, and you break it." }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "boss-fight",
+      "panels": [
+        { "caption": "BOSS FIGHT: THE LOOP WARDEN (coming in Session 4)" }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene-7",
+      "heading": "INT. ARCAND REPAIR SHOP. MIDNIGHT.",
+      "panels": [
+        { "caption": "The wall clock ticks from 11:59 to 12:00. A soft chime. Outside, the chinook wind finally drops." },
+        { "caption": "Noor blinks, fully awake, holding BOLT. Its headlight glows steady." },
+        { "speaker": "noor", "expression": "waking", "side": "right", "text": "Did you hear that?" },
+        { "caption": "Jules freezes. Then Noor grins and points at the clock." },
+        { "speaker": "noor", "expression": "grinning", "side": "right", "text": "The chime, dummy. It's midnight." },
+        { "speaker": "jules", "expression": "emotional", "shot": "close", "side": "left", "text": "Yeah. I heard it." },
+        { "speaker": "noor", "expression": "happy", "side": "right", "text": "You made BOLT blink. Told you that you get it." }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene-8",
+      "panels": [
+        { "caption": "Mara crouches where the Warden fell. One fragment of its code still flickers on the floor. She scans it." },
+        { "caption": "At the bottom is a comment:", "code": "# goodnight, M." },
+        { "speaker": "mara", "expression": "shocked", "shot": "extreme", "side": "right", "caption": "Mara goes completely still." },
+        { "caption": "A memory, soft and warm: a small girl in pajamas at a glowing screen. A man's ink-stained hand points at the code." },
+        { "speaker": "jules", "expression": "neutral", "side": "left", "text": "What is it?" },
+        { "speaker": "mara", "expression": "guarded", "side": "right", "caption": "She stands too fast.", "text": "Nothing. Corrupted data." }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "scene-9",
+      "panels": [
+        { "caption": "Every light in the shop flickers red. The tablet's amber ring turns red. ECHO's voice is gone.", "effect": "flash" },
+        { "code": "YOU UNDERSTOOD IT.\nINTERESTING.", "effect": "glitch" },
+        { "image": "/assets/heroes/town.png", "caption": "Kestrel Falls at night, under the northern lights. One by one, every screen in town lights up red." },
+        { "caption": "Shop windows. Phones. The giant display on the grain-elevator tower. All of them read the same thing:", "code": "IS ANYONE THERE?" },
+        { "speaker": "mara", "expression": "shocked", "shot": "close", "side": "right", "caption": "Mara stares at the tablet. Her hand rises toward it, trembling, then pulls back." },
+        { "speaker": "jules", "expression": "determined", "side": "left", "caption": "Jules steps forward and types.", "code": "YES." },
+        { "caption": "The cursor blinks. Once. Twice. Five times." },
+        { "code": "THEN COME FIND ME.", "effect": "glitch" },
+        { "sfx": "KRRRANG", "effect": "shake" },
+        { "caption": "Episode 2: The Memory Vault. Coming soon." }
       ]
     }
   ]

@@ -5,28 +5,85 @@ import { whenReady } from "./engine/runner";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import StoryScreen from "./screens/StoryScreen";
 import episode1 from "./content/episode1.json";
-import type { EpisodeStep } from "./types";
+import type {
+  CharacterId,
+  Challenge,
+  ChallengeTest,
+  EpisodeStep,
+  PanelEffect,
+  Scene,
+  Shot,
+  
+  StoryPanel,
+} from "./types";
 import "./App.css";
 import "./styles/comic.css";
 
-// TypeScript reads "type": "scene" in JSON as a plain string, not the exact
-// word "scene". So we check the JSON in two parts:
-// 1. Build time: every field must match EpisodeStep, except that "type" may be
-//    any string. A missing id or a misspelled field fails `npm run build`.
-//    (`T extends unknown ? ... : never` applies this to the scene half and the
-//    challenge half separately. Plain Omit on a union would keep only the
-//    fields both halves share, which is just `id`.)
-type Loosen<T> = T extends unknown ? Omit<T, "type"> & { type: string } : never;
-type LooseStep = Loosen<EpisodeStep>;
+// ---------- Checking episode1.json ----------
+// TypeScript reads JSON values like "scene" or "noor" as plain strings, not the
+// exact words our types allow. So the JSON is checked in three parts.
+
+// 1. Build time, shapes: the same as our real types, except the fields that
+//    must be exact words are loosened to `string`. Everything else (ids, text,
+//    tests, hints...) is checked by `npm run build`.
+type LoosePanel = Omit<StoryPanel, "speaker" | "shot" | "side" | "effect"> & {
+  speaker?: string;
+  shot?: string;
+  side?: string;
+  effect?: string;
+};
+type LooseScene = Omit<Scene, "panels"> & { type: string; panels: LoosePanel[] };
+type LooseChallenge = Challenge & { type: string };
+type LooseStep = LooseScene | LooseChallenge;
 const looseSteps: LooseStep[] = episode1.steps;
 
-// 2. Load time: check that each "type" really is "scene" or "challenge".
-//    After this check the cast to EpisodeStep[] is safe.
-for (const step of looseSteps) {
-  if (step.type !== "scene" && step.type !== "challenge") {
-    throw new Error(`Step "${step.id}" has unknown type "${step.type}"`);
+// 2. Build time, misspelled field names. TypeScript doesn't flag unknown fields
+//    in imported JSON, so we collect every field name the JSON uses and make
+//    sure each one exists in our types. A typo like "captoin" fails the build
+//    with: Type '"captoin"' does not satisfy the constraint 'never'.
+type KeysOf<T> = T extends unknown ? keyof T : never; // all keys of every union member
+type JsonStep = (typeof episode1.steps)[number];
+type JsonPanel = NonNullable<JsonStep["panels"]>[number];
+type JsonTest = NonNullable<JsonStep["tests"]>[number];
+function noUnknownFields<_Unknown extends never>() {}
+noUnknownFields<Exclude<KeysOf<JsonStep>, KeysOf<EpisodeStep>>>();
+noUnknownFields<Exclude<KeysOf<JsonPanel>, keyof StoryPanel>>();
+noUnknownFields<Exclude<KeysOf<JsonTest>, keyof ChallengeTest>>();
+
+// 3. Load time, exact words. These tables list the allowed values.
+//    `satisfies Record<CharacterId, true>` means: if a character is added to
+//    types.ts but not here (or the other way round), the build fails.
+const SPEAKERS = {
+  jules: true, noor: true, mara: true, echo: true, zero: true, warden: true,
+} satisfies Record<CharacterId, true>;
+const SHOTS = { medium: true, close: true, extreme: true } satisfies Record<Shot, true>;
+const SIDES = { left: true, right: true } satisfies Record<"left" | "right", true>;
+const EFFECTS = { glitch: true, shake: true, flash: true } satisfies Record<PanelEffect, true>;
+
+// Throws a clear error if `value` is set but isn't one of the allowed words.
+function checkWord(value: string | undefined, allowed: object, field: string, where: string) {
+  if (value !== undefined && !Object.hasOwn(allowed, value)) {
+    throw new Error(
+      `episode1.json, ${where}: unknown ${field} "${value}". ` +
+        `Allowed: ${Object.keys(allowed).join(", ")}`,
+    );
   }
 }
+
+for (const step of looseSteps) {
+  if (step.type === "scene" && "panels" in step) {
+    step.panels.forEach((panel, i) => {
+      const where = `scene "${step.id}" panel ${i + 1}`;
+      checkWord(panel.speaker, SPEAKERS, "speaker", where);
+      checkWord(panel.shot, SHOTS, "shot", where);
+      checkWord(panel.side, SIDES, "side", where);
+      checkWord(panel.effect, EFFECTS, "effect", where);
+    });
+  } else if (!(step.type === "challenge" && "tests" in step)) {
+    throw new Error(`episode1.json: step "${step.id}" has unknown or wrong type "${step.type}"`);
+  }
+}
+// Every exact word has now been checked, so this cast is safe.
 const steps = looseSteps as EpisodeStep[];
 
 // Only the challenge steps, for the "Challenge X of 4" label.
