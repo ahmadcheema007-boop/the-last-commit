@@ -1,6 +1,7 @@
 // src/App.tsx
 // Plays Episode 1: a list of steps (scenes and challenges) in order.
 import { useEffect, useState } from "react";
+import { MotionConfig } from "motion/react";
 import { whenReady } from "./engine/runner";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import StoryScreen from "./screens/StoryScreen";
@@ -45,6 +46,8 @@ type KeysOf<T> = T extends unknown ? keyof T : never; // all keys of every union
 type JsonStep = (typeof episode1.steps)[number];
 type JsonPanel = NonNullable<JsonStep["panels"]>[number];
 type JsonTest = NonNullable<JsonStep["tests"]>[number];
+// The type parameter is only there to be checked, never used, hence the comment.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function noUnknownFields<_Unknown extends never>() {}
 noUnknownFields<Exclude<KeysOf<JsonStep>, KeysOf<EpisodeStep>>>();
 noUnknownFields<Exclude<KeysOf<JsonPanel>, keyof StoryPanel>>();
@@ -128,12 +131,16 @@ function App() {
     );
   }
 
+  // reducedMotion="user": if the player's system asks for reduced motion,
+  // Motion skips movement and zoom animations (fades still play).
   return (
-    <main className="app">
-      <h1 className="app-title">THE LAST COMMIT</h1>
-      <p className="status">{status}</p>
-      {screen}
-    </main>
+    <MotionConfig reducedMotion="user">
+      <main className="app">
+        <h1 className="app-title">THE LAST COMMIT</h1>
+        <p className="status">{status}</p>
+        {screen}
+      </main>
+    </MotionConfig>
   );
 }
 

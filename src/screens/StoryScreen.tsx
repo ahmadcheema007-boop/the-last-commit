@@ -49,7 +49,7 @@ function StoryScreen({ scene, onDone }: StoryScreenProps) {
 
       {scene.panels.slice(0, shown).map((panel, i) => (
         <div key={i} ref={i === shown - 1 ? latestPanelRef : undefined}>
-          <Panel panel={panel} />
+          <Panel panel={panel} isLatest={i === shown - 1} />
         </div>
       ))}
 

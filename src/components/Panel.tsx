@@ -6,9 +6,9 @@ import type { CharacterId, StoryPanel } from "../types";
 import Caption from "./Caption";
 import SpeechBubble from "./SpeechBubble";
 
-// Portraits live in public/assets/characters, named like "jules-scared.png".
+// Portraits live in public/assets/characters, named like "jules-scared.jpg".
 function portraitPath(speaker: CharacterId, expression: string): string {
-  return `/assets/characters/${speaker}-${expression}.png`;
+  return `/assets/characters/${speaker}-${expression}.jpg`;
 }
 
 // Shows a portrait, or a labelled placeholder if the image isn't there yet.

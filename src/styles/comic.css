@@ -363,18 +363,10 @@
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  transition: transform 0.6s ease;
 }
 
-/* Camera shots: zoom into the same image. */
-.shot-close .portrait {
-  transform: scale(1.6);
-  transform-origin: 50% 25%;
-}
-.shot-extreme .portrait {
-  transform: scale(2.6);
-  transform-origin: 50% 30%;
-}
+/* Camera shots (close, extreme) zoom into the portrait. The zoom amounts live
+   in SHOT_ZOOM in Panel.tsx, because Motion animates the slow push-in. */
 
 .portrait-placeholder {
   display: flex;
@@ -472,6 +464,73 @@
 @keyframes hint-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
+}
+
+/* ---------- Panel effects ---------- */
+/* Motion moves panels with the `transform` property. These keyframes move them
+   with the separate `translate` property instead, so the two never overwrite
+   each other (browsers combine translate and transform). */
+
+/* Glitch: jerky jitter plus red/blue colour fringes, looping.
+   steps(1) jumps between keyframes instead of sliding, like a bad signal. */
+.effect-glitch {
+  animation: glitch-jitter 0.9s steps(1) infinite;
+}
+.effect-glitch > * {
+  animation: glitch-fringe 0.9s steps(1) infinite;
+}
+@keyframes glitch-jitter {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -3px 1px; }
+  40% { translate: 2px -1px; }
+  60% { translate: -1px 0; }
+  80% { translate: 3px 1px; }
+}
+@keyframes glitch-fringe {
+  0%, 100% { filter: none; }
+  20% { filter: drop-shadow(-4px 0 0 rgba(255, 40, 60, 0.8)) drop-shadow(4px 0 0 rgba(40, 120, 255, 0.8)); }
+  40% { filter: none; }
+  60% { filter: drop-shadow(3px 0 0 rgba(255, 40, 60, 0.8)) drop-shadow(-3px 0 0 rgba(40, 120, 255, 0.8)); }
+}
+
+/* Shake: one quick side-to-side shake. */
+.effect-shake {
+  animation: panel-shake 0.45s ease-out;
+}
+@keyframes panel-shake {
+  0%, 100% { translate: 0 0; }
+  15% { translate: -10px 3px; }
+  30% { translate: 9px -3px; }
+  45% { translate: -7px 2px; }
+  60% { translate: 5px -1px; }
+  80% { translate: -2px 0; }
+}
+
+/* Flash: a white layer over the panel that fades out once. */
+.effect-flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: panel-flash 0.5s ease-out;
+}
+@keyframes panel-flash {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* Players who ask their system for reduced motion get no effects.
+   (Motion's own animations are handled by <MotionConfig> in App.tsx.) */
+@media (prefers-reduced-motion: reduce) {
+  .effect-glitch,
+  .effect-glitch > *,
+  .effect-shake,
+  .effect-flash::after {
+    animation: none;
+  }
 }
 
 /* Panels with no portrait and no hero image don't need the extra height. */
