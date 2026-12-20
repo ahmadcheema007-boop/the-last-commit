@@ -13,6 +13,7 @@
   --text-light: #e8e6e1;
   --text-dark: #1a1a1a;
   --font-title: "Bangers", "Impact", sans-serif;
+    --font-display: "Fraunces", Georgia, serif;
   --font-body: "JetBrains Mono", ui-monospace, Consolas, monospace;
 
   /* Night sky with a faint halftone dot grid painted on top. */
@@ -536,4 +537,248 @@
 /* Panels with no portrait and no hero image don't need the extra height. */
 .story-panel:not(:has(.portrait-frame, .hero-image)) {
   min-height: auto;
+}
+
+/* Panels with a hero image: show the whole 16:9 illustration, and put the words
+   at the top so they don't cover the important details (like the ring). */
+.story-panel:has(.hero-image) {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  align-items: flex-start;
+}
+
+
+/* ---------- 80s retro title look ---------- */
+.app-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 2px #e8202a;
+  text-shadow:
+    0 0 6px rgba(232, 32, 42, 0.9),
+    0 0 18px rgba(232, 32, 42, 0.6),
+    0 0 40px rgba(232, 32, 42, 0.35);
+}
+
+.panel-title,
+.challenge-count {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Centre the title and status line. */
+.app-title,
+.status {
+  text-align: center;
+}
+
+/* Centre the story panels under the title. */
+.story-screen {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+
+/* ---------- Title screen (opening sequence) ---------- */
+/* Fixed to the whole browser window (not just the 1126px-wide #root).
+   Layers, back to front: town image, dark overlay, TV static, then the text. */
+.title-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  text-align: center;
+  background: #000;
+  overflow: hidden;
+}
+
+/* The town. If the image is missing, the night colour shows instead.
+   The "IS ANYONE THERE?" sign sits about 33-43% across the image, which would
+   be right behind the centred title. So the image is drawn 130% of the screen
+   width (or tall enough to fill the height, whichever is bigger) and lined up
+   with the right edge. That moves the sign to roughly 13-26% across the screen,
+   beside the title. 178vh = full height x the image's 16:9 shape. */
+.title-bg {
+  position: absolute;
+  inset: 0;
+  background-color: var(--night);
+  background-image: url("/assets/heroes/town.jpg");
+  background-repeat: no-repeat;
+  background-size: max(130vw, 178vh) auto;
+  background-position: right center;
+  /* Motion's slow push-in zooms towards the sign, so it stays in view. */
+  transform-origin: 20% 45%;
+}
+
+/* On tall, narrow screens (phones held upright) there's no room beside the
+   title, so just fill the screen and keep the sign in the middle. */
+@media (max-aspect-ratio: 1 / 1) {
+  .title-bg {
+    background-size: cover;
+    background-position: 38% center;
+    transform-origin: 50% 45%;
+  }
+}
+
+/* Darkens the town so the text stays readable: a soft dark oval behind the
+   title area, over a lighter all-over shade (lighter than before, so the
+   sign beside the title still shows). */
+.title-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 34% 38% at 50% 42%, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0) 100%),
+    linear-gradient(rgba(5, 8, 16, 0.4), rgba(5, 8, 16, 0.8));
+}
+
+/* TV static: generated noise (an SVG turbulence filter, no image file needed),
+   jumping around in small steps so it flickers. Bigger than the screen so the
+   jumps never show an edge. Motion controls its opacity. */
+.title-static {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: static-jitter 0.25s steps(4) infinite;
+}
+@keyframes static-jitter {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -5% 3%; }
+  50% { translate: 4% -6%; }
+  75% { translate: -3% 5%; }
+}
+
+/* "AHMAD NADEEM CHEEMA / PRESENTS": small, off-white, widely spaced, centred
+   on the black screen. Motion fades it in and out. */
+.title-credit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(18px, 1.6vw, 22px);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+.title-credit p {
+  margin: 0;
+  /* letter-spacing also adds a gap after the last letter, which would push the
+     text off centre; the same amount of padding on the left balances it. */
+  padding-left: 0.4em;
+}
+
+.title-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 900px;
+}
+
+/* Uses the normal .app-title neon look, just bigger. Motion animates its glow. */
+.app-title.title-screen-title {
+  font-size: clamp(52px, 11vw, 120px);
+  margin: 0 0 8px;
+}
+
+/* Two deliberate lines ("THE LAST" / "COMMIT"), each centred and never wrapped. */
+.title-line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Words don't break in the middle; letters are blocks so they can move. */
+.title-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.title-letter {
+  display: inline-block;
+}
+
+/* Typed out in the monospace font. */
+.title-tagline {
+  font-family: var(--font-body);
+  font-size: clamp(15px, 2vw, 20px);
+  color: var(--text-light);
+  text-shadow: 2px 2px 0 var(--ink);
+  margin: 0;
+}
+
+.title-episode {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(20px, 3vw, 30px);
+  letter-spacing: 4px;
+  color: var(--caption);
+  text-shadow: 3px 3px 0 var(--ink);
+  margin: 8px 0 0;
+}
+
+/* The normal amber .run-button, bigger, with a gentle pulse. The pulse uses
+   the `scale` property, not `transform`, so the button's press effect
+   (which uses transform) still works. */
+.run-button.title-start {
+  font-size: 24px;
+  padding: 16px 64px;
+  margin-top: 28px;
+  box-shadow: 6px 6px 0 var(--ink);
+  animation: start-pulse 2s ease-in-out infinite;
+}
+@keyframes start-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.05; }
+}
+
+/* Status line pinned near the bottom of the screen. */
+.status.title-status {
+  position: absolute;
+  z-index: 1;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  margin: 0;
+}
+
+/* Hidden on screen but read by screen readers (the animated letters are
+   separate spans, which a screen reader would read one by one). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-static,
+  .run-button.title-start {
+    animation: none;
+  }
+}
+
+
+/* The "Click or press Space" prompt, in the same terminal style as the status line. */
+.story-hint {
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amber);
 }

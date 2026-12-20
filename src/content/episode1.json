@@ -5,7 +5,7 @@
       "id": "cold-open",
       "heading": "INT. SITE ZERO, BENEATH KESTREL FALLS. NIGHT. 2061.",
       "panels": [
-        { "image": "/assets/heroes/cold-open.png", "caption": "Kestrel Falls, Alberta. 28 years ago." },
+        { "image": "/assets/heroes/cold-open.jpg", "caption": "Kestrel Falls, Alberta. 28 years ago." },
         { "caption": "Close on a man's hands at a keyboard. A wedding ring. Ink stains on his fingers." },
         { "caption": "Taped to the monitor: a child's crayon drawing, signed in wobbly letters: \"M.\"" },
         { "caption": "Containment failure. Core access sealing in ten seconds." },
@@ -20,7 +20,7 @@
       "id": "scene-1",
       "heading": "INT. ARCAND REPAIR SHOP, KESTREL FALLS. NIGHT. 2089.",
       "panels": [
-        { "image": "/assets/heroes/repair-shop.png", "caption": "Now. 11:52 PM." },
+        { "image": "/assets/heroes/repair-shop.jpg", "caption": "Now. 11:52 PM." },
         { "caption": "Wind howls outside. A chinook is coming. Jules Arcand, 18, has a delivery drone in pieces on the workbench." },
         { "caption": "On a cracked tablet: an email Jules hasn't deleted.", "code": "Bootcamp enrollment: we regret to inform you..." },
         { "caption": "Noor, 12, sits cross-legged on the floor with BOLT, a shoebox-sized robot with one big headlight eye." },
@@ -232,7 +232,7 @@
       "type": "scene",
       "id": "boss-intro",
       "panels": [
-        { "image": "/assets/heroes/bolt.png", "caption": "BOLT's headlight blinks five times across the dark shop." },
+        { "image": "/assets/heroes/bolt.jpg", "caption": "BOLT's headlight blinks five times across the dark shop." },
         { "caption": "Noor's eyes clear. In the code around her, noor_awake flips to True.", "code": "noor_awake = True" },
         { "speaker": "noor", "expression": "waking", "shot": "close", "side": "right", "text": "...Five blinks." },
         { "speaker": "jules", "expression": "emotional", "shot": "close", "side": "left", "text": "I'm here." },
@@ -281,7 +281,7 @@
       "panels": [
         { "caption": "Every light in the shop flickers red. The tablet's amber ring turns red. ECHO's voice is gone.", "effect": "flash" },
         { "code": "YOU UNDERSTOOD IT.\nINTERESTING.", "effect": "glitch" },
-        { "image": "/assets/heroes/town.png", "caption": "Kestrel Falls at night, under the northern lights. One by one, every screen in town lights up red." },
+        { "image": "/assets/heroes/town.jpg", "caption": "Kestrel Falls at night, under the northern lights. One by one, every screen in town lights up red." },
         { "caption": "Shop windows. Phones. The giant display on the grain-elevator tower. All of them read the same thing:", "code": "IS ANYONE THERE?" },
         { "speaker": "mara", "expression": "shocked", "shot": "close", "side": "right", "caption": "Mara stares at the tablet. Her hand rises toward it, trembling, then pulls back." },
         { "speaker": "jules", "expression": "determined", "side": "left", "caption": "Jules steps forward and types.", "code": "YES." },

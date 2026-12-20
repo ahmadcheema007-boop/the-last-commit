@@ -1,10 +1,11 @@
 // src/App.tsx
 // Plays Episode 1: a list of steps (scenes and challenges) in order.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { whenReady } from "./engine/runner";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import StoryScreen from "./screens/StoryScreen";
+import TitleScreen from "./screens/TitleScreen";
 import episode1 from "./content/episode1.json";
 import type {
   CharacterId,
@@ -95,6 +96,7 @@ const challengeSteps = steps.filter((step) => step.type === "challenge");
 function App() {
   const [status, setStatus] = useState("Archive loading...");
   const [index, setIndex] = useState(0);
+  const [started, setStarted] = useState(false); // false = show the title screen
 
   useEffect(() => {
     whenReady()
@@ -103,6 +105,10 @@ function App() {
   }, []);
 
   const next = () => setIndex(index + 1);
+
+  // useCallback keeps this the same function between renders, so TitleScreen's
+  // key listener isn't removed and re-added every time the status line changes.
+  const startGame = useCallback(() => setStarted(true), []);
   const step: EpisodeStep | undefined = steps[index];
 
   // Pick the screen for the current step.
@@ -135,11 +141,16 @@ function App() {
   // Motion skips movement and zoom animations (fades still play).
   return (
     <MotionConfig reducedMotion="user">
-      <main className="app">
-        <h1 className="app-title">THE LAST COMMIT</h1>
-        <p className="status">{status}</p>
-        {screen}
-      </main>
+      {!started ? (
+        // Before START: only the title screen, no page header.
+        <TitleScreen status={status} onStart={startGame} />
+      ) : (
+        <main className="app">
+          <h1 className="app-title">THE LAST COMMIT</h1>
+          <p className="status">{status}</p>
+          {screen}
+        </main>
+      )}
     </MotionConfig>
   );
 }
