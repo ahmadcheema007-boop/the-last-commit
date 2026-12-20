@@ -1,6 +1,35 @@
 {
-  "challenges": [
+  "steps": [
     {
+      "type": "scene",
+      "id": "cold-open",
+      "heading": "INT. SITE ZERO, BENEATH KESTREL FALLS. NIGHT. 2061.",
+      "panels": [
+        {
+          "caption": "Kestrel Falls, Alberta. 28 years ago."
+        },
+        {
+          "caption": "Close on a man's hands at a keyboard. A wedding ring. Ink stains on his fingers."
+        },
+        {
+          "caption": "Taped to the monitor: a child's crayon drawing, signed in wobbly letters: \"M.\""
+        },
+        {
+          "caption": "Containment failure. Core access sealing in ten seconds."
+        },
+        {
+          "code": "IS ANYONE THERE?"
+        },
+        {
+          "sfx": "KRRRANG"
+        },
+        {
+          "caption": "THE LAST COMMIT"
+        }
+      ]
+    },
+    {
+      "type": "challenge",
       "id": "e1-c1",
       "title": "Restore Noor's record",
       "goal": "The Static scrambled Noor's identity record. Fix the three variables so the Archive recognizes her again.",
@@ -9,9 +38,18 @@
       "tests": [
         {
           "expectVars": {
-            "name": { "value": "Noor", "type": "str" },
-            "age": { "value": 12, "type": "int" },
-            "loop_count": { "value": 0, "type": "int" }
+            "name": {
+              "value": "Noor",
+              "type": "str"
+            },
+            "age": {
+              "value": 12,
+              "type": "int"
+            },
+            "loop_count": {
+              "value": 0,
+              "type": "int"
+            }
           }
         }
       ],
@@ -22,6 +60,7 @@
       ]
     },
     {
+      "type": "challenge",
       "id": "e1-c2",
       "title": "Build the gate",
       "goal": "ZERO's loop has no exit, so write one: a gate that opens only at midnight when Noor is awake.",
@@ -30,10 +69,34 @@
       "setupPreview": "time = 2359\nnoor_awake = False",
       "starter": "# If time is 0 AND noor_awake is True, print \"GATE OPEN\"\n# Otherwise, print \"GATE LOCKED\"\n",
       "tests": [
-        { "values": { "time": 0, "noor_awake": "True" }, "expectOutput": "GATE OPEN" },
-        { "values": { "time": 0, "noor_awake": "False" }, "expectOutput": "GATE LOCKED" },
-        { "values": { "time": 2359, "noor_awake": "True" }, "expectOutput": "GATE LOCKED" },
-        { "values": { "time": 2359, "noor_awake": "False" }, "expectOutput": "GATE LOCKED" }
+        {
+          "values": {
+            "time": 0,
+            "noor_awake": "True"
+          },
+          "expectOutput": "GATE OPEN"
+        },
+        {
+          "values": {
+            "time": 0,
+            "noor_awake": "False"
+          },
+          "expectOutput": "GATE LOCKED"
+        },
+        {
+          "values": {
+            "time": 2359,
+            "noor_awake": "True"
+          },
+          "expectOutput": "GATE LOCKED"
+        },
+        {
+          "values": {
+            "time": 2359,
+            "noor_awake": "False"
+          },
+          "expectOutput": "GATE LOCKED"
+        }
       ],
       "hints": [
         "You need to check two things at once. Which word joins them?",
@@ -42,6 +105,7 @@
       ]
     },
     {
+      "type": "challenge",
       "id": "e1-c3",
       "title": "Make time move",
       "goal": "Move the frozen minute forward, one second at a time, until it ends.",
@@ -60,13 +124,16 @@
       ]
     },
     {
+      "type": "challenge",
       "id": "e1-c4",
       "title": "Five blinks",
       "goal": "Make BOLT blink five times to tell Noor you're here.",
       "lesson": "A while loop runs until something changes. A for loop runs a set number of times. for i in range(1, 6): counts 1, 2, 3, 4, 5. The last number is where it stops.",
       "starter": "# Make BOLT blink 5 times.\n# Print \"BLINK 1\" through \"BLINK 5\", each on its own line.\n",
       "tests": [
-        { "expectOutput": "BLINK 1\nBLINK 2\nBLINK 3\nBLINK 4\nBLINK 5" }
+        {
+          "expectOutput": "BLINK 1\nBLINK 2\nBLINK 3\nBLINK 4\nBLINK 5"
+        }
       ],
       "mustContain": "for",
       "mustContainMessage": "Sure, for five. What about five thousand? Use a loop.",
