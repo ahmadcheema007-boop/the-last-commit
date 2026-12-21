@@ -5,14 +5,36 @@
       "id": "cold-open",
       "heading": "INT. SITE ZERO, BENEATH KESTREL FALLS. NIGHT. 2061.",
       "panels": [
-        { "image": "/assets/heroes/cold-open.jpg", "caption": "Kestrel Falls, Alberta. 28 years ago." },
-        { "caption": "Close on a man's hands at a keyboard. A wedding ring. Ink stains on his fingers." },
-        { "caption": "Taped to the monitor: a child's crayon drawing, signed in wobbly letters: \"M.\"" },
-        { "caption": "Containment failure. Core access sealing in ten seconds." },
-        { "code": "IS ANYONE THERE?" },
-        { "caption": "No answer. He pulls the drawing off the monitor and holds it to his chest. The blast door slams down." },
-        { "sfx": "KRRRANG", "effect": "shake" },
-        { "caption": "THE LAST COMMIT" }
+        {
+          "id": "P01",
+          "image": "/assets/heroes/cold-open.jpg",
+          "description": "A man's hands at a keyboard in a red-lit server room, a child's drawing taped to the monitor.",
+          "captions": [
+            {"text": "Kestrel Falls, Alberta. 28 years ago.", "position": "top-left"},
+            {"text": "Containment failure. Core access sealing in ten seconds.", "position": "bottom-right"}
+          ],
+          "bubbles": [],
+          "sfx": []
+        },
+        {
+          "id": "P02",
+          "image": "p02-blast-door.jpg",
+          "description": "Seen from behind, the man clutches the crayon drawing as a steel blast door slams down.",
+          "captions": [
+            {"text": "No answer.", "position": "top-left"}
+          ],
+          "bubbles": [],
+          "sfx": [
+            {"text": "KRRRANG", "position": "bottom-right"}
+          ]
+        },
+        {
+          "id": "P03",
+          "card": {"title": "THE LAST COMMIT"},
+          "captions": [],
+          "bubbles": [],
+          "sfx": []
+        }
       ]
     },
     {
@@ -20,18 +42,51 @@
       "id": "scene-1",
       "heading": "INT. ARCAND REPAIR SHOP, KESTREL FALLS. NIGHT. 2089.",
       "panels": [
-        { "image": "/assets/heroes/repair-shop.jpg", "caption": "Now. 11:52 PM." },
-        { "caption": "Wind howls outside. A chinook is coming. Jules Arcand, 18, has a delivery drone in pieces on the workbench." },
-        { "caption": "On a cracked tablet: an email Jules hasn't deleted.", "code": "Bootcamp enrollment: we regret to inform you..." },
-        { "caption": "Noor, 12, sits cross-legged on the floor with BOLT, a shoebox-sized robot with one big headlight eye." },
-        { "speaker": "noor", "expression": "happy", "side": "right", "text": "BOLT's light won't blink. Can you code it?" },
-        { "speaker": "jules", "expression": "neutral", "side": "left", "text": "I fix toasters, Noor. I don't code." },
-        { "speaker": "noor", "expression": "happy", "side": "right", "text": "You fixed the whole Archive relay on Main Street." },
-        { "speaker": "jules", "expression": "neutral", "side": "left", "text": "I swapped a fuse. Code is for people who... get it." },
-        { "caption": "Noor rolls her eyes and hugs BOLT." },
-        { "speaker": "noor", "expression": "grinning", "side": "right", "text": "You get it. You just haven't noticed yet." },
-        { "caption": "The Archive's hum stops. Every light in the shop dies. The wall clock freezes at 11:59." },
-        { "sfx": "..." }
+        {
+          "id": "P04",
+          "image": "/assets/heroes/repair-shop.jpg",
+          "description": "The Arcand repair shop at night, with snow blowing outside the window.",
+          "captions": [
+            {"text": "Now. 11:52 PM. A chinook is coming.", "position": "top-left"}
+          ],
+          "bubbles": [],
+          "sfx": []
+        },
+        {
+          "id": "P05",
+          "image": "p05-workbench.jpg",
+          "description": "Jules at the workbench with a drone in pieces; Noor on the floor hugging BOLT, looking up at him.",
+          "captions": [
+            {"text": "On a cracked tablet: an email Jules hasn’t deleted. Bootcamp enrollment: we regret to inform you...", "position": "top-left"}
+          ],
+          "bubbles": [
+            {"speaker": "noor", "text": "BOLT’s light won’t blink. Can you code it?", "position": "top-right", "tail": "down"},
+            {"speaker": "jules", "text": "I fix toasters, Noor. I don’t code.", "position": "top-left", "tail": "down"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P06",
+          "image": "p06-banter.jpg",
+          "description": "Jules shrugs with a half-smile, screwdriver in hand; Noor rolls her eyes and hugs BOLT.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "noor", "text": "You fixed the whole Archive relay on Main Street.", "position": "top-right", "tail": "down"},
+            {"speaker": "jules", "text": "I swapped a fuse. Code is for people who... get it.", "position": "top-left", "tail": "down"},
+            {"speaker": "noor", "text": "You get it. You just haven’t noticed yet.", "position": "top-right", "tail": "down"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P07",
+          "image": "p07-blackout.jpg",
+          "description": "The shop in sudden darkness, Jules and Noor in silhouette, the clock at exactly 11:59.",
+          "captions": [
+            {"text": "The Archive’s hum stops. Every light dies. The clock freezes at 11:59.", "position": "top-left"}
+          ],
+          "bubbles": [],
+          "sfx": []
+        }
       ]
     },
     {
@@ -39,14 +94,41 @@
       "id": "scene-2",
       "heading": "INT. ARCAND REPAIR SHOP. CONTINUOUS.",
       "panels": [
-        { "caption": "In the dark, Noor stands up." },
-        { "speaker": "noor", "expression": "looped", "side": "right", "effect": "glitch", "text": "Did you hear that?" },
-        { "caption": "Three steps toward the window. A red/blue flicker. Noor is back on the floor holding BOLT. She stands again.", "effect": "glitch" },
-        { "speaker": "noor", "expression": "looped", "side": "right", "effect": "glitch", "text": "Did you hear that?" },
-        { "caption": "Same three steps. Same flicker. Same floor." },
-        { "speaker": "jules", "expression": "scared", "side": "left", "text": "Noor. Noor, look at me." },
-        { "speaker": "noor", "expression": "looped", "side": "right", "effect": "glitch", "text": "Did you hear that?" },
-        { "speaker": "noor", "expression": "looped", "shot": "extreme", "side": "right", "effect": "glitch", "caption": "Jules grabs her shoulders. Her eyes glitch like a bad video signal. She doesn't see Jules at all." }
+        {
+          "id": "P08",
+          "image": "p08-noor-frozen.jpg",
+          "description": "Noor frozen mid-step, drained to grey, with red and blue ghost copies trailing behind her.",
+          "captions": [
+            {"text": "Three steps toward the window. A flicker. She’s back on the floor. Again.", "position": "bottom-left"}
+          ],
+          "bubbles": [
+            {"speaker": "noor", "text": "Did you hear that?", "position": "top-right", "tail": "down-left"}
+          ],
+          "sfx": [],
+          "effect": "glitch"
+        },
+        {
+          "id": "P09",
+          "image": "p09-look-at-me.jpg",
+          "description": "Jules grips Noor's shoulders; she stares straight through him, grey and glitching.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "jules", "text": "Noor. Noor, look at me.", "position": "top-left", "tail": "down"},
+            {"speaker": "noor", "text": "Did you hear that?", "position": "top-right", "tail": "down"}
+          ],
+          "sfx": [],
+          "effect": "glitch"
+        },
+        {
+          "id": "P10",
+          "image": "p10-eyes.jpg",
+          "description": "Extreme close-up of Noor's glitching eyes behind her taped round glasses.",
+          "captions": [
+            {"text": "She doesn’t see him at all.", "position": "top-left"}
+          ],
+          "bubbles": [],
+          "sfx": []
+        }
       ]
     },
     {
@@ -54,18 +136,52 @@
       "id": "scene-3",
       "heading": "INT. ARCAND REPAIR SHOP. MOMENTS LATER.",
       "panels": [
-        { "caption": "The door bangs open. Mara Voss, 34, in an Archive engineer's storm coat, carrying a glowing amber scanner. Out of breath." },
-        { "speaker": "mara", "expression": "urgent", "side": "right", "text": "Don't touch her. Whatever you do, don't pull her out of it." },
-        { "speaker": "jules", "expression": "scared", "side": "left", "text": "Who are you?" },
-        { "speaker": "mara", "expression": "guarded", "side": "right", "text": "Archive maintenance. The whole grid just went down, and this house lit up on my scanner like a bonfire." },
-        { "caption": "Mara points the scanner at Noor. Glowing code fills the room, wrapped around Noor like chains." },
-        { "code": "time = 2359\nwhile True:\n    noor.say(\"Did you hear that?\")\n    time = 2359" },
-        { "speaker": "mara", "expression": "stern", "side": "right", "text": "Somebody wrote an infinite loop around your sister." },
-        { "speaker": "jules", "expression": "scared", "side": "left", "text": "So fix it!" },
-        { "speaker": "mara", "expression": "guarded", "side": "right", "text": "I can't. It's locked to this house's network, and your house only takes commands from people who live here. It has to be you." },
-        { "speaker": "jules", "expression": "scared", "side": "left", "text": "I can't code." },
-        { "speaker": "mara", "expression": "stern", "side": "right", "text": "Then you'll learn fast. Start with her record. The Static has scrambled it." },
-        { "speaker": "mara", "expression": "stern", "side": "right", "text": "Everything in the Archive is stored in variables. Think of a variable as a labeled box. The label is the name, and the box holds a value. name = \"Noor\" puts the text \"Noor\" into a box called name. Text goes in quotes. Numbers don't." }
+        {
+          "id": "P11",
+          "image": "p11-door.jpg",
+          "description": "Mara bursts through the shop door with snow behind her, one hand out in warning, scanner glowing.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "mara", "text": "Don’t touch her. Whatever you do, don’t pull her out of it.", "position": "top-right", "tail": "down"},
+            {"speaker": "jules", "text": "Who are you?", "position": "top-left", "tail": "down"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P12",
+          "image": "p12-scanner.jpg",
+          "description": "Mara sweeps her amber scanner across the dark shop while Jules watches, wary.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "mara", "text": "Archive maintenance. The whole grid just went down, and this house lit up on my scanner like a bonfire.", "position": "top-right", "tail": "down"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P13",
+          "image": "p13-code-chains.jpg",
+          "description": "Glowing green code wraps around Noor like chains; Mara aims her scanner and Jules stares in horror.",
+          "captions": [
+            {"text": "time = 2359\nwhile True:\n    noor.say(\"Did you hear that?\")\n    time = 2359", "position": "bottom-left", "style": "code"}
+          ],
+          "bubbles": [
+            {"speaker": "mara", "text": "Somebody wrote an infinite loop around your sister.", "position": "top-right", "tail": "down"},
+            {"speaker": "jules", "text": "So fix it!", "position": "top-left", "tail": "down"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P14",
+          "image": "p14-has-to-be-you.jpg",
+          "description": "Close two-shot: Mara steady with her arms crossed, Jules overwhelmed and holding the cracked tablet.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "mara", "text": "I can’t. Your house only takes commands from people who live here. It has to be you.", "position": "top-right", "tail": "down"},
+            {"speaker": "jules", "text": "I can’t code.", "position": "top-left", "tail": "down"},
+            {"speaker": "mara", "text": "Then you’ll learn fast.", "position": "top-right", "tail": "down"}
+          ],
+          "sfx": []
+        }
       ]
     },
     {
@@ -104,17 +220,42 @@
       "id": "scene-4",
       "heading": "INT. ARCAND REPAIR SHOP. CONTINUOUS.",
       "panels": [
-        { "speaker": "noor", "expression": "waking", "shot": "close", "side": "right", "caption": "For one frame, Noor's glitching settles. She looks straight at Jules.", "text": "...Jules?" },
-        { "speaker": "noor", "expression": "looped", "side": "right", "effect": "glitch", "caption": "Then the loop pulls her back.", "text": "Did you hear that?" },
-        { "speaker": "mara", "expression": "impressed", "side": "right", "text": "That was you. That worked. Keep going." },
-        { "caption": "The cracked tablet flickers on by itself. The rejection email dissolves. A small amber ring of light pulses in its place." },
-        { "speaker": "echo", "side": "right", "text": "Archive fragment 7, online. The main system is unreachable. I can still help." },
-        { "speaker": "jules", "expression": "neutral", "side": "left", "text": "...The tablet's talking." },
-        { "speaker": "mara", "expression": "stern", "side": "right", "text": "That's a piece of the Archive that survived the crash. It'll answer anything you ask." },
-        { "speaker": "jules", "expression": "neutral", "side": "left", "text": "Great. So it can fix this." },
-        { "speaker": "mara", "expression": "guarded", "side": "right", "text": "It can tell you how. Ask it to think for you, and you'll never learn to do it yourself. Trust me. I've seen what that does to people." },
-        { "speaker": "mara", "expression": "urgent", "side": "right", "text": "The loop has a gate. Noor can only get out when two things are true: time has moved to midnight, and she's awake. Every door in the Archive works like that. It checks a condition with if." },
-        { "speaker": "mara", "expression": "stern", "side": "right", "text": "if asks a yes-or-no question. If the answer is yes, the code inside runs. If not, else runs instead. == means \"is equal to.\" and means both things must be true." }
+        {
+          "id": "P15",
+          "image": "p15-jules.jpg",
+          "description": "Noor flickers back to full colour and sees Jules, who gasps with hope; Mara watches from behind.",
+          "captions": [
+            {"text": "For one frame, she sees him. Then the loop pulls her back.", "position": "bottom-left"}
+          ],
+          "bubbles": [
+            {"speaker": "noor", "text": "...Jules?", "position": "top-right", "tail": "down"},
+            {"speaker": "mara", "text": "That was you. That worked. Keep going.", "position": "top-left", "tail": "down-right"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P16",
+          "image": "p16-tablet-echo.jpg",
+          "description": "Close-up of the cracked tablet: the email dissolves into a pulsing amber ring of light.",
+          "captions": [
+            {"text": "The cracked tablet flickers on by itself. The email dissolves.", "position": "top-left"}
+          ],
+          "bubbles": [
+            {"speaker": "echo", "text": "Archive fragment 7, online. The main system is unreachable. I can still help.", "position": "top-right", "tail": "down-left"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P17",
+          "image": "p17-warning.jpg",
+          "description": "Jules holds up the glowing tablet, hopeful; Mara gives him a sharp, protective look.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "jules", "text": "The tablet’s talking. Great. So it can fix this.", "position": "top-left", "tail": "down"},
+            {"speaker": "mara", "text": "It can tell you how. Ask it to think for you, and you’ll never learn to do it yourself. Trust me. I’ve seen what that does to people.", "position": "top-right", "tail": "down"}
+          ],
+          "sfx": []
+        }
       ]
     },
     {
@@ -166,10 +307,19 @@
       "type": "scene",
       "id": "scene-5",
       "panels": [
-        { "caption": "A gate made of light appears in the code chains around Noor. It's locked, but it exists now." },
-        { "speaker": "jules", "expression": "determined", "side": "left", "text": "The gate's there, but it's still 11:59. Time isn't moving." },
-        { "speaker": "mara", "expression": "stern", "side": "right", "caption": "She highlights it.", "text": "Because of this line.", "code": "while True:" },
-        { "speaker": "mara", "expression": "stern", "side": "right", "text": "A while loop repeats as long as its condition is true. ZERO wrote while True, a condition that can never be false. That's why it never ends. A good loop needs something inside it that changes, so one day the condition becomes false. The night is stuck on one minute. Make the seconds tick." }
+        {
+          "id": "P18",
+          "image": "p18-gate.jpg",
+          "description": "A locked gate of light inside the code-chains around Noor; the clock still reads 11:59.",
+          "captions": [
+            {"text": "A gate of light appears in the code around Noor. Locked, but real.", "position": "top-left"}
+          ],
+          "bubbles": [
+            {"speaker": "jules", "text": "The gate’s there, but it’s still 11:59.", "position": "bottom-left", "tail": "down"},
+            {"speaker": "mara", "text": "Because of this line. while True.", "position": "top-right", "tail": "down"}
+          ],
+          "sfx": []
+        }
       ]
     },
     {
@@ -196,16 +346,52 @@
       "id": "scene-6",
       "heading": "INT. ARCAND REPAIR SHOP. CONTINUOUS.",
       "panels": [
-        { "caption": "The wall clock ticks for the first time. A sound like ice cracking. The panels fill with color.", "effect": "flash" },
-        { "speaker": "mara", "expression": "impressed", "side": "right", "text": "Not bad for someone who \"fixes toasters.\"" },
-        { "caption": "Time is moving, but Noor is still trapped. The gate only opens if she's awake." },
-        { "speaker": "jules", "expression": "scared", "side": "left", "text": "She can't hear me. How do I wake someone who can't hear me?" },
-        { "caption": "Jules's eyes land on BOLT, on the floor beside Noor, its headlight eye dark." },
-        { "speaker": "jules", "expression": "emotional", "side": "left", "text": "When she was little, she was scared of chinook storms. The wind gets so loud. I'd stand in her doorway and blink a flashlight five times. It meant \"I'm here.\"" },
-        { "speaker": "mara", "expression": "guarded", "side": "right", "text": "Then make the robot say it." },
-        { "speaker": "jules", "expression": "emotional", "shot": "close", "side": "left", "text": "That's what she asked me to do tonight. Make BOLT blink. I told her I couldn't." },
-        { "speaker": "mara", "expression": "stern", "side": "right", "text": "A while loop runs until something changes. A for loop runs a set number of times. for i in range(1, 6): counts 1, 2, 3, 4, 5. The last number is where it stops, so it never reaches 6." },
-        { "speaker": "mara", "expression": "guarded", "side": "right", "caption": "She steps back.", "text": "No more help from me on this one. This one should come from you." }
+        {
+          "id": "P19",
+          "image": "p19-clock-ticks.jpg",
+          "description": "The wall clock finally moves, cracks of warm light spreading out from it; Mara smirks in the corner.",
+          "captions": [
+            {"text": "The clock ticks for the first time. A sound like ice cracking.", "position": "top-left"}
+          ],
+          "bubbles": [
+            {"speaker": "mara", "text": "Not bad for someone who “fixes toasters.”", "position": "top-right", "tail": "down"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P20",
+          "image": "p20-cant-hear.jpg",
+          "description": "Jules kneels beside the frozen Noor, his eyes landing on BOLT, dark on the floor.",
+          "captions": [
+            {"text": "His eyes land on BOLT. Its headlight eye is dark.", "position": "bottom-right"}
+          ],
+          "bubbles": [
+            {"speaker": "jules", "text": "She can’t hear me. How do I wake someone who can’t hear me?", "position": "top-left", "tail": "down"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P21",
+          "image": "p21-flashlight-memory.jpg",
+          "description": "A warm memory: a younger Jules shines a flashlight from the doorway of little Noor's bedroom.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "jules", "text": "When she was little, she was scared of chinook storms. I’d stand in her doorway and blink a flashlight five times. It meant “I’m here.”", "position": "top-left", "tail": "down"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P22",
+          "image": "p22-from-you.jpg",
+          "description": "Mara steps back, encouraging; Jules picks up BOLT, guilt turning to determination.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "mara", "text": "Then make the robot say it.", "position": "top-right", "tail": "down"},
+            {"speaker": "jules", "text": "That’s what she asked me to do tonight. I told her I couldn’t.", "position": "top-left", "tail": "down"},
+            {"speaker": "mara", "text": "No more help from me. This one should come from you.", "position": "top-right", "tail": "down"}
+          ],
+          "sfx": []
+        }
       ]
     },
     {
@@ -232,21 +418,52 @@
       "type": "scene",
       "id": "boss-intro",
       "panels": [
-        { "image": "/assets/heroes/bolt.jpg", "caption": "BOLT's headlight blinks five times across the dark shop." },
-        { "caption": "Noor's eyes clear. In the code around her, noor_awake flips to True.", "code": "noor_awake = True" },
-        { "speaker": "noor", "expression": "waking", "shot": "close", "side": "right", "text": "...Five blinks." },
-        { "speaker": "jules", "expression": "emotional", "shot": "close", "side": "left", "text": "I'm here." },
-        { "caption": "The gate in the code swings open. Then the Static tears away from Noor and pulls itself together mid-room." },
-        { "sfx": "SKRRZZZT", "effect": "shake" },
-        { "caption": "It stands up: a tall silhouette made of one frame repeated over and over, ghost copies trailing behind it.", "effect": "glitch" },
-        { "speaker": "mara", "expression": "urgent", "side": "right", "text": "It's the loop itself. ZERO's code, alive. Break its code, and you break it." }
+        {
+          "id": "P23",
+          "image": "/assets/heroes/bolt.jpg",
+          "description": "BOLT on the shop floor, its headlight shining across the dark room.",
+          "captions": [
+            {"text": "BOLT’s headlight blinks five times across the dark shop.", "position": "top-left"}
+          ],
+          "bubbles": [],
+          "sfx": []
+        },
+        {
+          "id": "P24",
+          "image": "p24-im-here.jpg",
+          "description": "Noor wakes, colour flooding back into her face in BOLT's warm light; Jules smiles through tears.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "noor", "text": "...Five blinks.", "position": "top-right", "tail": "down"},
+            {"speaker": "jules", "text": "I’m here.", "position": "top-left", "tail": "down"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P25",
+          "image": "p25-warden-rises.jpg",
+          "description": "Static tears away from Noor and forms the Loop Warden, a tall figure with a clock face stuck at 11:59.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "mara", "text": "It’s the loop itself. ZERO’s code, alive. Break its code, and you break it.", "position": "top-right", "tail": "down"}
+          ],
+          "sfx": [
+            {"text": "SKRRZZZT", "position": "bottom-left"}
+          ]
+        }
       ]
     },
     {
       "type": "scene",
       "id": "boss-fight",
       "panels": [
-        { "caption": "BOSS FIGHT: THE LOOP WARDEN (coming in Session 4)" }
+        {
+          "id": "P26",
+          "card": {"title": "BOSS FIGHT: THE LOOP WARDEN", "subtitle": "(coming in Session 4)"},
+          "captions": [],
+          "bubbles": [],
+          "sfx": []
+        }
       ]
     },
     {
@@ -254,41 +471,116 @@
       "id": "scene-7",
       "heading": "INT. ARCAND REPAIR SHOP. MIDNIGHT.",
       "panels": [
-        { "caption": "The wall clock ticks from 11:59 to 12:00. A soft chime. Outside, the chinook wind finally drops." },
-        { "caption": "Noor blinks, fully awake, holding BOLT. Its headlight glows steady." },
-        { "speaker": "noor", "expression": "waking", "side": "right", "text": "Did you hear that?" },
-        { "caption": "Jules freezes. Then Noor grins and points at the clock." },
-        { "speaker": "noor", "expression": "grinning", "side": "right", "text": "The chime, dummy. It's midnight." },
-        { "speaker": "jules", "expression": "emotional", "shot": "close", "side": "left", "text": "Yeah. I heard it." },
-        { "speaker": "noor", "expression": "happy", "side": "right", "text": "You made BOLT blink. Told you that you get it." }
+        {
+          "id": "P27",
+          "image": "p27-midnight.jpg",
+          "description": "The clock reads 12:00. Noor grins and points at it, hugging BOLT; Jules laughs with tears in his eyes.",
+          "captions": [
+            {"text": "12:00. A soft chime. Outside, the wind finally drops.", "position": "top-left"}
+          ],
+          "bubbles": [
+            {"speaker": "noor", "text": "Did you hear that? The chime, dummy. It’s midnight.", "position": "top-right", "tail": "down"},
+            {"speaker": "jules", "text": "Yeah. I heard it.", "position": "bottom-left", "tail": "down"},
+            {"speaker": "noor", "text": "You made BOLT blink. Told you that you get it.", "position": "top-right", "tail": "down"}
+          ],
+          "sfx": []
+        }
       ]
     },
     {
       "type": "scene",
       "id": "scene-8",
       "panels": [
-        { "caption": "Mara crouches where the Warden fell. One fragment of its code still flickers on the floor. She scans it." },
-        { "caption": "At the bottom is a comment:", "code": "# goodnight, M." },
-        { "speaker": "mara", "expression": "shocked", "shot": "extreme", "side": "right", "caption": "Mara goes completely still." },
-        { "caption": "A memory, soft and warm: a small girl in pajamas at a glowing screen. A man's ink-stained hand points at the code." },
-        { "speaker": "jules", "expression": "neutral", "side": "left", "text": "What is it?" },
-        { "speaker": "mara", "expression": "guarded", "side": "right", "caption": "She stands too fast.", "text": "Nothing. Corrupted data." }
+        {
+          "id": "P28",
+          "image": "p28-fragment.jpg",
+          "description": "Mara crouches over one flickering fragment of green code, her expression starting to freeze.",
+          "captions": [
+            {"text": "Where the Warden fell, one fragment of its code still flickers.", "position": "top-left"},
+            {"text": "# goodnight, M.", "position": "bottom-right", "style": "code"}
+          ],
+          "bubbles": [],
+          "sfx": []
+        },
+        {
+          "id": "P29",
+          "image": "p29-memory.jpg",
+          "description": "A faded memory: a little girl at a glowing screen, a man's ink-stained hand pointing at a line of code.",
+          "captions": [
+            {"text": "A memory she hasn’t let herself have in years.", "position": "top-left"}
+          ],
+          "bubbles": [],
+          "sfx": []
+        },
+        {
+          "id": "P30",
+          "image": "p30-corrupted-data.jpg",
+          "description": "Mara stands up too fast and turns away, hand on her old wristwatch; Jules watches, suspicious.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "jules", "text": "What is it?", "position": "top-left", "tail": "down"},
+            {"speaker": "mara", "text": "Nothing. Corrupted data.", "position": "top-right", "tail": "down"}
+          ],
+          "sfx": []
+        }
       ]
     },
     {
       "type": "scene",
       "id": "scene-9",
       "panels": [
-        { "caption": "Every light in the shop flickers red. The tablet's amber ring turns red. ECHO's voice is gone.", "effect": "flash" },
-        { "code": "YOU UNDERSTOOD IT.\nINTERESTING.", "effect": "glitch" },
-        { "image": "/assets/heroes/town.jpg", "caption": "Kestrel Falls at night, under the northern lights. One by one, every screen in town lights up red." },
-        { "caption": "Shop windows. Phones. The giant display on the grain-elevator tower. All of them read the same thing:", "code": "IS ANYONE THERE?" },
-        { "speaker": "mara", "expression": "shocked", "shot": "close", "side": "right", "caption": "Mara stares at the tablet. Her hand rises toward it, trembling, then pulls back." },
-        { "speaker": "jules", "expression": "determined", "side": "left", "caption": "Jules steps forward and types.", "code": "YES." },
-        { "caption": "The cursor blinks. Once. Twice. Five times." },
-        { "code": "THEN COME FIND ME.", "effect": "glitch" },
-        { "sfx": "KRRRANG", "effect": "shake" },
-        { "caption": "Episode 2: The Memory Vault. Coming soon." }
+        {
+          "id": "P31",
+          "image": "p31-red.jpg",
+          "description": "The shop bathed in red light; Jules, Noor and Mara turn toward the glowing red tablet.",
+          "captions": [
+            {"text": "Every light in the shop flickers red. ECHO’s voice is gone.", "position": "top-left"}
+          ],
+          "bubbles": [
+            {"speaker": "zero", "text": "YOU UNDERSTOOD IT. INTERESTING.", "position": "top-right", "tail": "down-left"}
+          ],
+          "sfx": []
+        },
+        {
+          "id": "P32",
+          "image": "/assets/heroes/town.jpg",
+          "description": "Kestrel Falls at night under the northern lights, its screens glowing red.",
+          "captions": [
+            {"text": "One by one, every screen in Kestrel Falls lights up red.", "position": "top-left"}
+          ],
+          "bubbles": [],
+          "sfx": []
+        },
+        {
+          "id": "P33",
+          "image": "p33-yes.jpg",
+          "description": "Mara's trembling hand holds back from the red tablet while Jules's gloved hand reaches in to type.",
+          "captions": [
+            {"text": "Mara’s hand rises toward the tablet, trembling. Then pulls back. Jules steps forward and types.", "position": "top-left"},
+            {"text": "YES.", "position": "bottom-right", "style": "code"}
+          ],
+          "bubbles": [],
+          "sfx": []
+        },
+        {
+          "id": "P34",
+          "image": "p34-come-find-me.jpg",
+          "description": "Extreme close-up of the cracked tablet glowing deep red, one cursor blinking.",
+          "captions": [],
+          "bubbles": [
+            {"speaker": "zero", "text": "THEN COME FIND ME.", "position": "top-right", "tail": "down-left"}
+          ],
+          "sfx": [
+            {"text": "KRRRANG", "position": "bottom-left"}
+          ]
+        },
+        {
+          "id": "P35",
+          "card": {"title": "Episode 2: The Memory Vault.", "subtitle": "Coming soon."},
+          "captions": [],
+          "bubbles": [],
+          "sfx": []
+        }
       ]
     }
   ]

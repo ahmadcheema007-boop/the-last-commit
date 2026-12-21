@@ -43,24 +43,45 @@ export type VarInfo =
   // Every character who can appear in the panel.
   export type CharacterId = "jules" | "noor" | "mara" | "echo" | "zero" | "warden";
 
-  // How close the "camera" is to the character.
-  export type Shot = "medium" | "close" | "extreme";
-
   // Special effects a panel can play.
   export type PanelEffect = "glitch" | "shake" | "flash";
 
-  // One comic panel. Every field is optional, so a panel can be just a caption,
-  // just dialogue, or a mix of things. 
+  // Where words sit on the art. There is no "middle-center" on purpose:
+  // that would cover the most important part of the picture.
+  export type Position =
+    | "top-left" | "top-center" | "top-right"
+    | "middle-left" | "middle-right"
+    | "bottom-left" | "bottom-center" | "bottom-right";
+
+  // Which way a bubble's tail points (towards the speaker in the art).
+  export type Tail = "down-left" | "down" | "down-right";
+
+  // "code" = green text on black, for code or a message on a screen.
+  export type CaptionStyle = "code";
+
+  // The words that can be placed on a panel.
+  export type PanelCaption = {
+    text: string;
+    position: Position;
+    style?: CaptionStyle; // leave out for a normal yellow caption
+  };
+  export type PanelBubble = { speaker: CharacterId; text: string; position: Position; tail: Tail };
+  export type PanelSfx = { text: string; position: Position };
+
+  // A text card: big words instead of an illustration.
+  export type PanelCard = { title: string; subtitle?: string };
+
+  // One comic panel: a 16:9 illustration (or a text card) with words on top.
+  // Every panel has either `image` or `card`, never both.
   export type StoryPanel = {
-    caption?: string; // yellow narration box, e.g. "Now 11:52 PM."
-    speaker?: CharacterId; // who is talking (show their potrait)
-    expression?: string; // which potrait to use, e.g. "scared"
-    text?: string; // what they say, shown in a speech bubble
-    shot?: Shot; // camera framing (defaults to "medium")
-    side?: "left" | "right"; // which side the potrait sits on
-    image?: string; // a full hero image instead of a potrait
-    code?: string; // code or a message shown on a screen 
-    sfx?: string; // a cound-effect work, e.g. "KRRRANG"
+    id: string; // shot number, e.g. "P05"
+    image?: string; // "P05.jpg" (in public/assets/panels) or a path like "/assets/heroes/bolt.jpg"
+    description?: string; // one line about the shot, needed with `image`: it's the
+                          // image's alt text, and shown while the image is missing
+    card?: PanelCard; // a title card instead of an image
+    captions: PanelCaption[]; // use [] for none
+    bubbles: PanelBubble[];
+    sfx: PanelSfx[];
     effect?: PanelEffect; // a special effect to play
   };
 

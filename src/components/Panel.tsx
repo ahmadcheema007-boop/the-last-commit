@@ -1,121 +1,165 @@
 // src/components/Panel.tsx
-// One comic panel: a character portrait (with a camera shot), plus captions,
-// speech, on-screen code and sound effects. Panels animate in with Motion.
-import { useState } from "react";
+// One full-width 16:9 comic panel. Three layers, back to front:
+//   1. the background: an illustration, a text card, or a "missing image" notice
+//   2. the words: captions, speech bubbles and sound effects, placed ON the art
+//   3. the effect: glitch, shake or flash (see comic.css)
+import { useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import type { CharacterId, Shot, StoryPanel } from "../types";
+import { panelImagePath } from "../engine/panelImage";
+import type { PanelCard, Position, StoryPanel } from "../types";
 import Caption from "./Caption";
 import SpeechBubble from "./SpeechBubble";
 
-// Portraits live in public/assets/characters, named like "jules-scared.jpg".
-function portraitPath(speaker: CharacterId, expression: string): string {
-  return `/assets/characters/${speaker}-${expression}.jpg`;
-}
+// ---------- Layer 1: the background ----------
 
-// Camera shots: how far to zoom into the portrait, and which point to zoom
-// towards (roughly the face). These used to be in comic.css; they live here now
-// because Motion needs the numbers to animate towards them.
-const SHOT_ZOOM: Record<Shot, { scale: number; origin: string }> = {
-  medium: { scale: 1, origin: "50% 50%" },
-  close: { scale: 1.6, origin: "50% 25%" },
-  extreme: { scale: 2.6, origin: "50% 30%" },
-};
+type ArtProps = { panel: StoryPanel; image: string; glitching: boolean };
 
-type PortraitProps = { speaker: CharacterId; expression: string; shot: Shot };
+// The illustration, with a slow camera push-in. If the file doesn't exist yet,
+// the browser fires onError and we show a labelled placeholder instead.
+function Art({ panel, image, glitching }: ArtProps) {
+  const [missing, setMissing] = useState(false);
+  const src = panelImagePath(image);
 
-// Shows a portrait, or a labelled placeholder if the image isn't there yet.
-// Close and extreme shots slowly push in from normal size over 4 seconds.
-function Portrait({ speaker, expression, shot }: PortraitProps) {
-  const [failed, setFailed] = useState(false);
-  const label = `${speaker} (${expression})`;
-  const zoom = SHOT_ZOOM[shot];
-
-  if (failed) {
-    return <div className="portrait-placeholder">{label}</div>;
+  if (missing) {
+    return (
+      <div className="panel-missing">
+        <p className="panel-missing-id">{panel.id}</p>
+        <p className="panel-missing-file">Missing: public{src}</p>
+        <p className="panel-missing-shot">{panel.description}</p>
+      </div>
+    );
   }
   return (
-    <motion.img
-      className="portrait"
-      src={portraitPath(speaker, expression)}
-      alt={label}
-      onError={() => setFailed(true)}
-      style={{ transformOrigin: zoom.origin }}
+    <motion.div
+      className="panel-art"
       initial={{ scale: 1 }}
-      animate={{ scale: zoom.scale }}
-      transition={{ duration: 4, ease: "easeOut" }}
-    />
+      animate={{ scale: 1.08 }}
+      transition={{ duration: 8, ease: "easeOut" }}
+    >
+      <img src={src} alt={panel.description ?? ""} onError={() => setMissing(true)} />
+      {/* Glitch only: a red copy and a cyan copy of the art. Added together they
+          make the normal colours, so sliding them apart gives colour fringes. */}
+      {glitching && (
+        <div className="panel-ghosts" aria-hidden="true">
+          <div className="ghost ghost-red" style={{ backgroundImage: `url("${src}")` }} />
+          <div className="ghost ghost-cyan" style={{ backgroundImage: `url("${src}")` }} />
+        </div>
+      )}
+    </motion.div>
   );
 }
 
-// A full-panel hero image. If the file isn't there yet, show nothing
-// (the panel's words still display normally).
-function HeroImage({ src }: { src: string }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return null;
-  return <img className="hero-image" src={src} alt="" onError={() => setFailed(true)} />;
+// A full-panel title card, used instead of an illustration.
+function TextCard({ card }: { card: PanelCard }) {
+  return (
+    <div className="panel-card">
+      <h2 className="panel-card-title">{card.title}</h2>
+      {card.subtitle && <p className="panel-card-subtitle">{card.subtitle}</p>}
+    </div>
+  );
 }
+
+// ---------- Layer 2: the words ----------
+
+// One thing placed on the art, whatever kind it is.
+type PlacedItem = { position: Position; content: ReactNode };
+
+// Everything on the panel as one list, in reading order.
+function listWords(panel: StoryPanel): PlacedItem[] {
+  return [
+    ...panel.captions.map(({ text, position, style }) => ({
+      position,
+      content: <Caption text={text} style={style} />,
+    })),
+    ...panel.bubbles.map(({ speaker, text, position, tail }) => ({
+      position,
+      content: <SpeechBubble speaker={speaker} text={text} tail={tail} />,
+    })),
+    ...panel.sfx.map(({ text, position }) => ({ position, content: <Sfx text={text} /> })),
+  ];
+}
+
+// A sound effect. Pop: start small and twisted, spring to full size at a -6deg
+// tilt. A low damping lets the spring overshoot a little before settling.
+function Sfx({ text }: { text: string }) {
+  return (
+    <motion.span
+      className="sfx"
+      initial={{ scale: 0.3, rotate: -20 }}
+      animate={{ scale: 1, rotate: -6 }}
+      transition={{ type: "spring", stiffness: 400, damping: 12 }}
+    >
+      {text}
+    </motion.span>
+  );
+}
+
+const COLUMNS = ["left", "center", "right"];
+
+// All the words in one band of the panel ("top", "middle" or "bottom").
+// Comics are read left to right, then down. So an item stays on the current line
+// only if it's further right than the item before it; otherwise it starts a new
+// line. That keeps a conversation in the order it was written, whichever side
+// each speaker is on.
+function Band({ name, items }: { name: string; items: PlacedItem[] }) {
+  let line = 1;
+  let previousColumn = -1;
+  const placed = [];
+  for (const { position, content } of items) {
+    const [band, side] = position.split("-"); // "top-left" -> "top", "left"
+    if (band !== name) continue;
+    const column = COLUMNS.indexOf(side);
+    if (column <= previousColumn) line += 1;
+    previousColumn = column;
+    placed.push(
+      <div key={placed.length} className={`word word-${side}`} style={{ gridRow: line }}>
+        {content}
+      </div>,
+    );
+  }
+  return <div className={`panel-band band-${name}`}>{placed}</div>;
+}
+
+// ---------- The panel ----------
+
+// The comic-style slide. Going forwards (1), the new panel comes in from the
+// right while the old one leaves to the left. Going back (-1) is the mirror image.
+const SLIDE = {
+  enter: (direction: 1 | -1) => ({ x: `${direction * 100}%` }),
+  center: { x: 0 },
+  exit: (direction: 1 | -1) => ({ x: `${direction * -100}%` }),
+};
 
 type PanelProps = {
   panel: StoryPanel;
-  isLatest: boolean; // only the newest panel keeps glitching
+  direction: 1 | -1; // which way the story is moving: 1 = forwards, -1 = back
 };
 
-function Panel({ panel, isLatest }: PanelProps) {
-  const shot = panel.shot ?? "medium";
-  const side = panel.side ?? "left";
-  const expression = panel.expression ?? "neutral";
+function Panel({ panel, direction }: PanelProps) {
+  const words = listWords(panel);
 
-  // ECHO and ZERO have no faces (they're code), and hero images replace portraits.
-  const showPortrait =
-    panel.speaker !== undefined &&
-    panel.speaker !== "echo" &&
-    panel.speaker !== "zero" &&
-    panel.image === undefined;
-
-  // The effect becomes a CSS class (see comic.css). Glitch loops forever, so it
-  // is switched off once a newer panel appears. Shake and flash play once anyway.
-  const effectClass =
-    panel.effect && (panel.effect !== "glitch" || isLatest) ? ` effect-${panel.effect}` : "";
+  // The effect becomes a CSS class (see comic.css).
+  const effectClass = panel.effect ? ` effect-${panel.effect}` : "";
 
   return (
     <motion.div
-      className={`story-panel side-${side}${effectClass}`}
-      // Start 60px off towards the panel's own side, invisible; slide in and fade up.
-      initial={{ opacity: 0, x: side === "left" ? -60 : 60 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
+      className={`story-panel${effectClass}`}
+      custom={direction} // passed to the enter and exit functions above
+      variants={SLIDE}
+      initial="enter"
+      animate="center"
+      exit="exit"
+      transition={{ duration: 0.3, ease: "easeInOut" }}
     >
-      {panel.image && <HeroImage key={panel.image} src={panel.image} />}
-
-      {showPortrait && panel.speaker && (
-        <div className={`portrait-frame shot-${shot}`}>
-          <Portrait
-            key={`${panel.speaker}-${expression}`}
-            speaker={panel.speaker}
-            expression={expression}
-            shot={shot}
-          />
-        </div>
+      {panel.card && <TextCard card={panel.card} />}
+      {panel.image && (
+        <Art panel={panel} image={panel.image} glitching={panel.effect === "glitch"} />
       )}
 
       <div className="panel-words">
-        {panel.caption && <Caption text={panel.caption} />}
-        {panel.speaker && panel.text && (
-          <SpeechBubble speaker={panel.speaker} text={panel.text} side={side} />
-        )}
-        {panel.code && <pre className="panel-code">{panel.code}</pre>}
-        {panel.sfx && (
-          <motion.span
-            className="sfx"
-            // Pop: start small and twisted, spring to full size at the usual -6deg tilt.
-            // A low damping lets the spring overshoot a little before settling.
-            initial={{ scale: 0.3, rotate: -20 }}
-            animate={{ scale: 1, rotate: -6 }}
-            transition={{ type: "spring", stiffness: 400, damping: 12 }}
-          >
-            {panel.sfx}
-          </motion.span>
-        )}
+        <Band name="top" items={words} />
+        <Band name="middle" items={words} />
+        <Band name="bottom" items={words} />
       </div>
     </motion.div>
   );

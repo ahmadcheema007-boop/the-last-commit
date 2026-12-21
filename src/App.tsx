@@ -8,15 +8,20 @@ import StoryScreen from "./screens/StoryScreen";
 import TitleScreen from "./screens/TitleScreen";
 import episode1 from "./content/episode1.json";
 import type {
+  CaptionStyle,
   CharacterId,
   Challenge,
   ChallengeTest,
   EpisodeStep,
+  PanelBubble,
+  PanelCaption,
+  PanelCard,
   PanelEffect,
+  PanelSfx,
+  Position,
   Scene,
-  Shot,
-  
   StoryPanel,
+  Tail,
 } from "./types";
 import "./App.css";
 import "./styles/comic.css";
@@ -28,10 +33,13 @@ import "./styles/comic.css";
 // 1. Build time, shapes: the same as our real types, except the fields that
 //    must be exact words are loosened to `string`. Everything else (ids, text,
 //    tests, hints...) is checked by `npm run build`.
-type LoosePanel = Omit<StoryPanel, "speaker" | "shot" | "side" | "effect"> & {
-  speaker?: string;
-  shot?: string;
-  side?: string;
+type LooseCaption = Omit<PanelCaption, "position" | "style"> & { position: string; style?: string };
+type LooseBubble = { [Field in keyof PanelBubble]: string }; // all four fields are text
+type LooseSfx = Omit<PanelSfx, "position"> & { position: string };
+type LoosePanel = Omit<StoryPanel, "captions" | "bubbles" | "sfx" | "effect"> & {
+  captions: LooseCaption[];
+  bubbles: LooseBubble[];
+  sfx: LooseSfx[];
   effect?: string;
 };
 type LooseScene = Omit<Scene, "panels"> & { type: string; panels: LoosePanel[] };
@@ -41,8 +49,8 @@ const looseSteps: LooseStep[] = episode1.steps;
 
 // 2. Build time, misspelled field names. TypeScript doesn't flag unknown fields
 //    in imported JSON, so we collect every field name the JSON uses and make
-//    sure each one exists in our types. A typo like "captoin" fails the build
-//    with: Type '"captoin"' does not satisfy the constraint 'never'.
+//    sure each one exists in our types. A typo like "captoins" fails the build
+//    with: Type '"captoins"' does not satisfy the constraint 'never'.
 type KeysOf<T> = T extends unknown ? keyof T : never; // all keys of every union member
 type JsonStep = (typeof episode1.steps)[number];
 type JsonPanel = NonNullable<JsonStep["panels"]>[number];
@@ -52,6 +60,10 @@ type JsonTest = NonNullable<JsonStep["tests"]>[number];
 function noUnknownFields<_Unknown extends never>() {}
 noUnknownFields<Exclude<KeysOf<JsonStep>, KeysOf<EpisodeStep>>>();
 noUnknownFields<Exclude<KeysOf<JsonPanel>, keyof StoryPanel>>();
+noUnknownFields<Exclude<KeysOf<JsonPanel["captions"][number]>, keyof PanelCaption>>();
+noUnknownFields<Exclude<KeysOf<JsonPanel["bubbles"][number]>, keyof PanelBubble>>();
+noUnknownFields<Exclude<KeysOf<JsonPanel["sfx"][number]>, keyof PanelSfx>>();
+noUnknownFields<Exclude<KeysOf<Extract<JsonPanel, { card: object }>["card"]>, keyof PanelCard>>();
 noUnknownFields<Exclude<KeysOf<JsonTest>, keyof ChallengeTest>>();
 
 // 3. Load time, exact words. These tables list the allowed values.
@@ -60,8 +72,13 @@ noUnknownFields<Exclude<KeysOf<JsonTest>, keyof ChallengeTest>>();
 const SPEAKERS = {
   jules: true, noor: true, mara: true, echo: true, zero: true, warden: true,
 } satisfies Record<CharacterId, true>;
-const SHOTS = { medium: true, close: true, extreme: true } satisfies Record<Shot, true>;
-const SIDES = { left: true, right: true } satisfies Record<"left" | "right", true>;
+const POSITIONS = {
+  "top-left": true, "top-center": true, "top-right": true,
+  "middle-left": true, "middle-right": true,
+  "bottom-left": true, "bottom-center": true, "bottom-right": true,
+} satisfies Record<Position, true>;
+const CAPTION_STYLES = { code: true } satisfies Record<CaptionStyle, true>;
+const TAILS = { "down-left": true, down: true, "down-right": true } satisfies Record<Tail, true>;
 const EFFECTS = { glitch: true, shake: true, flash: true } satisfies Record<PanelEffect, true>;
 
 // Throws a clear error if `value` is set but isn't one of the allowed words.
@@ -76,13 +93,23 @@ function checkWord(value: string | undefined, allowed: object, field: string, wh
 
 for (const step of looseSteps) {
   if (step.type === "scene" && "panels" in step) {
-    step.panels.forEach((panel, i) => {
-      const where = `scene "${step.id}" panel ${i + 1}`;
-      checkWord(panel.speaker, SPEAKERS, "speaker", where);
-      checkWord(panel.shot, SHOTS, "shot", where);
-      checkWord(panel.side, SIDES, "side", where);
+    for (const panel of step.panels) {
+      const where = `scene "${step.id}" panel "${panel.id}"`;
+      if ((panel.image === undefined) === (panel.card === undefined)) {
+        throw new Error(`episode1.json, ${where}: needs either an image or a card (not both)`);
+      }
       checkWord(panel.effect, EFFECTS, "effect", where);
-    });
+      for (const words of [...panel.captions, ...panel.bubbles, ...panel.sfx]) {
+        checkWord(words.position, POSITIONS, "position", where);
+      }
+      for (const caption of panel.captions) {
+        checkWord(caption.style, CAPTION_STYLES, "caption style", where);
+      }
+      for (const bubble of panel.bubbles) {
+        checkWord(bubble.speaker, SPEAKERS, "speaker", where);
+        checkWord(bubble.tail, TAILS, "tail", where);
+      }
+    }
   } else if (!(step.type === "challenge" && "tests" in step)) {
     throw new Error(`episode1.json: step "${step.id}" has unknown or wrong type "${step.type}"`);
   }
@@ -144,6 +171,9 @@ function App() {
       {!started ? (
         // Before START: only the title screen, no page header.
         <TitleScreen status={status} onStart={startGame} />
+      ) : step?.type === "scene" ? (
+        // Scenes fill the whole window, so they get no page header either.
+        screen
       ) : (
         <main className="app">
           <h1 className="app-title">THE LAST COMMIT</h1>

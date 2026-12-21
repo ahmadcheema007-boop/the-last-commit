@@ -3,11 +3,25 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
-// /characters opens the character test page; every other address is the game.
-// import() loads the test page only when it's asked for, so players never
+// Test pages have their own address; every other address is the game.
+// import() loads a test page only when it's asked for, so players never
 // download it.
-const isTestPage = window.location.pathname === '/characters'
-const Page = isTestPage ? (await import('./screens/CharactersPage.tsx')).default : App
+async function choosePage() {
+  // Developer-only: `import.meta.env.DEV` is false in the built version, so Vite
+  // leaves this page out of the live site completely.
+  if (import.meta.env.DEV && window.location.pathname === '/panels') {
+    return (await import('./screens/PanelsPage.tsx')).default
+  }
+  switch (window.location.pathname) {
+    case '/characters':
+      return (await import('./screens/CharactersPage.tsx')).default
+    case '/panel-test':
+      return (await import('./screens/PanelTestPage.tsx')).default
+    default:
+      return App
+  }
+}
+const Page = await choosePage()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

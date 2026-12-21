@@ -1,6 +1,6 @@
 // src/components/SpeechBubble.tsx 
 // A character's dialouge: their name, their words, and a tail pointing at them.
-import type { CharacterId } from "../types";
+import type { CharacterId, Tail } from "../types";
 
 // The name shown at the top of each bubble.
 const NAMES: Record<CharacterId, string> = {
@@ -16,12 +16,12 @@ const NAMES: Record<CharacterId, string> = {
 type SpeechBubbleProps = {
   speaker: CharacterId;
   text: string;
-  side?: "left" | "right"; // which side the tail points to
+  tail: Tail; // which way the tail points, towards the speaker
 };
 
-function SpeechBubble({ speaker, text, side = "left" }: SpeechBubbleProps) {
+function SpeechBubble({ speaker, text, tail }: SpeechBubbleProps) {
   return (
-    <div className={`bubble bubble-${side} bubble-${speaker}`}>
+    <div className={`bubble tail-${tail} bubble-${speaker}`}>
       <span className="bubble-name">{NAMES[speaker]}</span>
       <p className="bubble-text">{text}</p>
     </div>

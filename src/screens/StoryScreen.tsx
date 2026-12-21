@@ -1,8 +1,11 @@
 // src/screens/StoryScreen.tsx
-// Plays one scene: reveals its panels one at a time (click, Space or Enter),
-// then calls onDone when the player continues past the last panel.
+// Plays one scene, one comic panel on screen at a time. Click, Space, Enter or
+// Right arrow shows the next panel; Left arrow or Back shows the previous one.
+// Calls onDone when the player continues past the last panel.
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence } from "motion/react";
 import Panel from "../components/Panel";
+import { panelImagePath } from "../engine/panelImage";
 import type { Scene } from "../types";
 
 type StoryScreenProps = {
@@ -11,51 +14,84 @@ type StoryScreenProps = {
 };
 
 function StoryScreen({ scene, onDone }: StoryScreenProps) {
-  const [shown, setShown] = useState(1); // how many panels are visible
-  const latestPanelRef = useRef<HTMLDivElement>(null);
-  const finished = shown >= scene.panels.length;
+  const [index, setIndex] = useState(0); // which panel is on screen
+  const [direction, setDirection] = useState<1 | -1>(1); // 1 = forwards, -1 = back
+  const screenRef = useRef<HTMLDivElement>(null);
+  const panel = scene.panels[index];
+  const isLast = index >= scene.panels.length - 1;
 
-  // Show the next panel, or end the scene if every panel is already showing.
-  function advance() {
-    if (finished) {
+  function goForward() {
+    if (isLast) {
       onDone();
     } else {
-      setShown(shown + 1);
+      setDirection(1);
+      setIndex(index + 1);
     }
   }
 
-  // Let Space and Enter advance the story too.
-  // No dependency list: this re-connects after every render,
-  // so advance() always sees the latest number of panels shown.
+  function goBack() {
+    if (index === 0) return;
+    setDirection(-1);
+    setIndex(index - 1);
+  }
+
+  // Keyboard controls. No dependency list: this re-connects after every render,
+  // so goForward() and goBack() always see the latest panel number.
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
-      if (event.key === " " || event.key === "Enter") {
+      if (event.repeat) return; // holding a key down must not race through the story
+      if (event.key === "ArrowLeft") {
+        goBack();
+      } else if (event.key === "ArrowRight") {
+        goForward();
+      } else if (event.key === " " || event.key === "Enter") {
+        // If a button was reached with Tab, let the key press that button.
+        if (event.target instanceof HTMLButtonElement) return;
         event.preventDefault(); // stop Space from scrolling the page
-        advance();
+        goForward();
       }
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   });
 
-  // Scroll so the newest panel is in view.
+  // When the panel changes: go back to the top (phones can scroll), and load the
+  // next image early so it's ready before it slides in.
   useEffect(() => {
-    latestPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [shown]);
+    screenRef.current?.scrollTo(0, 0);
+    const nextImage = scene.panels[index + 1]?.image;
+    if (nextImage) new Image().src = panelImagePath(nextImage);
+  }, [index, scene]);
+
+  // Clicking a button normally gives it keyboard focus, and then Space would
+  // press it again. This stops that for the mouse; Tab still works.
+  const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 
   return (
-    <div className="story-screen" onClick={advance}>
-      {scene.heading && <p className="scene-heading">{scene.heading}</p>}
+    <div className="story-screen" ref={screenRef}>
+      <div className="story-frame">
+        <p className="scene-heading">{scene.heading}</p>
 
-      {scene.panels.slice(0, shown).map((panel, i) => (
-        <div key={i} ref={i === shown - 1 ? latestPanelRef : undefined}>
-          <Panel panel={panel} isLatest={i === shown - 1} />
+        <div className="story-stage" onClick={goForward}>
+          {/* AnimatePresence keeps the old panel around until it has slid out.
+              `custom` tells that old panel which way to leave. */}
+          <AnimatePresence custom={direction}>
+            <Panel key={panel.id} panel={panel} direction={direction} />
+          </AnimatePresence>
         </div>
-      ))}
 
-      <p className="story-hint">
-        {finished ? "Click or press Space to continue ▶" : "Click or press Space ▶"}
-      </p>
+        <div className="story-controls">
+          <button className="story-back" onMouseDown={keepFocus} onClick={goBack} disabled={index === 0}>
+            ◀ Back
+          </button>
+          <span className="story-counter">
+            {index + 1} / {scene.panels.length}
+          </span>
+          <button className="story-hint" onMouseDown={keepFocus} onClick={goForward}>
+            {isLast ? "Continue ▶" : "Click or press Space ▶"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
