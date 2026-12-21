@@ -1,0 +1,99 @@
+/* src/cutscene/cutscene.css
+   Styles for the code-drawn cutscenes and the /characters test page. */
+
+/* ---------- /characters test page ---------- */
+.lab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 24px 16px;
+}
+.lab-stage {
+  position: sticky;
+  top: 16px;
+  flex: 1 1 460px;
+  min-width: 0;
+  height: min(94vh, 900px);
+  background: radial-gradient(circle at 50% 55%, #35507a, #131c30 75%);
+  border: 4px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.lab-controls {
+  flex: 1 1 320px;
+}
+.lab-controls h1 {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--text-light);
+}
+.lab-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: none;
+}
+.lab-choice legend {
+  margin-bottom: 6px;
+  color: var(--amber);
+}
+.lab-choice button {
+  padding: 8px 14px;
+  font: 700 15px var(--font-body);
+  color: var(--text-light);
+  background: #1c2640;
+  border: 3px solid var(--ink);
+  cursor: pointer;
+}
+.lab-choice button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--amber);
+}
+.lab-choice button:focus-visible {
+  outline: 3px solid var(--caption);
+  outline-offset: 2px;
+}
+.lab-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 28px;
+}
+.lab-note {
+  margin: 0 0 12px;
+  color: var(--text-light);
+}
+.lab-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 16px;
+  color: var(--amber);
+  font-size: 14px;
+}
+.lab-sliders input {
+  display: block;
+  width: 100%;
+}
+
+/* Skeleton overlay and the draggable wrist and ankle dots */
+.lab-bones line {
+  stroke: #7dffb0;
+  stroke-width: 4;
+}
+.lab-bones circle {
+  fill: #0d080c;
+  stroke: #7dffb0;
+  stroke-width: 3;
+}
+.lab-handle {
+  fill: rgba(121, 184, 255, 0.25);
+  stroke: #79b8ff;
+  stroke-width: 3;
+  cursor: grab;
+  touch-action: none; /* let a finger drag the dot instead of scrolling */
+}
+.lab-handle:active {
+  cursor: grabbing;
+}
