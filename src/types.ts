@@ -94,8 +94,27 @@ export type VarInfo =
   };
 
 
-  // The episode is one list of steps. Each step is either a scene or a challenge. 
+  // --------- Boss fight ---------
+
+  // One phase of a boss fight. It's a normal challenge (checked by the same
+  // checker), plus two story lines.
+  export type BossPhase = Challenge & {
+    attack: string; // what the boss does at the start, e.g. "The Warden raises an arm..."
+    afterLine?: string; // what Mara says once this phase is beaten
+  };
+
+  // A boss fight: one health segment per phase.
+  export type Boss = {
+    id: string;
+    name: string; // shown above the health bar, e.g. "THE LOOP WARDEN"
+    portrait: string; // e.g. "/assets/characters/warden-neutral.jpg"
+    phases: BossPhase[];
+    encouragement: string[]; // Mara's lines when all Sparks are lost (used in turn)
+  };
+
+  // The episode is one list of steps. Each step is a scene, a challenge or a boss fight. 
   // The "type" field tells them apart. 
   export type EpisodeStep = 
     | ({ type: "scene" } & Scene)
-    | ({ type: "challenge" } & Challenge);
+    | ({ type: "challenge" } & Challenge)
+    | ({ type: "boss" } & Boss);

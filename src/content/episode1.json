@@ -454,16 +454,86 @@
       ]
     },
     {
-      "type": "scene",
+      "type": "boss",
       "id": "boss-fight",
-      "panels": [
+      "name": "THE LOOP WARDEN",
+      "portrait": "/assets/characters/warden-neutral.jpg",
+      "phases": [
         {
-          "id": "P26",
-          "card": {"title": "BOSS FIGHT: THE LOOP WARDEN", "subtitle": "(coming in Session 4)"},
-          "captions": [],
-          "bubbles": [],
-          "sfx": []
+          "id": "e1-b1",
+          "title": "The endless swing",
+          "attack": "The Warden raises an arm that never stops swinging down.",
+          "goal": "The attack never ends. Make it stop after 3 swings.",
+          "lesson": "A while loop only ends when its condition becomes false. Something inside the loop has to change power.",
+          "starter": "power = 3\nwhile power > 0:\n    print(\"Warden attacks!\")\n",
+          "tests": [
+            {
+              "expectOutput": "Warden attacks!\nWarden attacks!\nWarden attacks!"
+            }
+          ],
+          "mustContain": "while",
+          "mustContainMessage": "Keep the while loop. Make it end by itself.",
+          "timeoutMessage": "The swing never stops. Nothing inside the loop changes power, so power > 0 stays true forever.",
+          "hints": [
+            "What has to change inside the loop for power > 0 to become false?",
+            "power -= 1 takes 1 away from power each time the loop runs.",
+            "power = 3\nwhile power > 0:\n    print(\"Warden attacks!\")\n    power -= 1"
+          ],
+          "afterLine": "It's stuck mid-swing. Now its shields!"
+        },
+        {
+          "id": "e1-b2",
+          "title": "Off by one",
+          "attack": "Four shields of glitching light spin around the Warden.",
+          "goal": "Jules's attack only breaks 3 of the 4 shields. Find the bug.",
+          "lesson": "range(1, 4) counts 1, 2, 3. It stops before the last number, so it never reaches 4.",
+          "starter": "# The Warden has 4 shields.\nfor shield in range(1, 4):\n    print(\"Breaking shield\", shield)\n",
+          "tests": [
+            {
+              "expectOutput": "Breaking shield 1\nBreaking shield 2\nBreaking shield 3\nBreaking shield 4"
+            }
+          ],
+          "mustContain": "for",
+          "mustContainMessage": "Keep the for loop. Fix the range instead.",
+          "hints": [
+            "Count the shields the loop breaks. Which one is missing?",
+            "range(1, 4) stops before 4. The second number is where it stops, not the last number it reaches.",
+            "for shield in range(1, 5):\n    print(\"Breaking shield\", shield)"
+          ],
+          "afterLine": "That's called an off-by-one error. Every programmer alive has made it. Including me."
+        },
+        {
+          "id": "e1-b3",
+          "title": "Rewrite ZERO's loop",
+          "attack": "The Warden pulls itself back into its core: the original while True, glowing red.",
+          "goal": "Rewrite the loop that trapped Noor so it ends at midnight, then print MIDNIGHT once.",
+          "lesson": "A loop can end in two ways: its condition becomes false, or break jumps straight out of it.",
+          "starter": "minute = 2359\nwhile True:\n    minute += 1\n    # Make this loop end when minute reaches 2400,\n    # then print \"MIDNIGHT\"\n",
+          "tests": [
+            {
+              "expectOutput": "MIDNIGHT",
+              "expectVars": {
+                "minute": {
+                  "value": 2400,
+                  "type": "int"
+                }
+              }
+            }
+          ],
+          "mustContain": "while",
+          "mustContainMessage": "Keep ZERO's while loop, and make it end at midnight.",
+          "timeoutMessage": "ZERO's loop is still running forever. Make it stop when minute reaches 2400.",
+          "hints": [
+            "while True can never be false. What condition should the loop check instead?",
+            "Either change the condition to while minute < 2400:, or inside the loop use if minute == 2400: and then break, which jumps straight out of the loop.",
+            "minute = 2359\nwhile minute < 2400:\n    minute += 1\nprint(\"MIDNIGHT\")"
+          ]
         }
+      ],
+      "encouragement": [
+        "Breathe. Every bug you find makes the next one easier.",
+        "It's tough, not unbeatable. Look at the code again, one line at a time.",
+        "You've already beaten harder things tonight. Try again."
       ]
     },
     {

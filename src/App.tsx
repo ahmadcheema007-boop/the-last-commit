@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { whenReady } from "./engine/runner";
+import BossPlaceholder from "./screens/BossPlaceholder";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import StoryScreen from "./screens/StoryScreen";
 import TitleScreen from "./screens/TitleScreen";
 import episode1 from "./content/episode1.json";
 import type {
+  Boss,
+  BossPhase,
   CaptionStyle,
   CharacterId,
   Challenge,
@@ -44,7 +47,8 @@ type LoosePanel = Omit<StoryPanel, "captions" | "bubbles" | "sfx" | "effect"> & 
 };
 type LooseScene = Omit<Scene, "panels"> & { type: string; panels: LoosePanel[] };
 type LooseChallenge = Challenge & { type: string };
-type LooseStep = LooseScene | LooseChallenge;
+type LooseBoss = Boss & { type: string };
+type LooseStep = LooseScene | LooseChallenge | LooseBoss;
 const looseSteps: LooseStep[] = episode1.steps;
 
 // 2. Build time, misspelled field names. TypeScript doesn't flag unknown fields
@@ -54,7 +58,8 @@ const looseSteps: LooseStep[] = episode1.steps;
 type KeysOf<T> = T extends unknown ? keyof T : never; // all keys of every union member
 type JsonStep = (typeof episode1.steps)[number];
 type JsonPanel = NonNullable<JsonStep["panels"]>[number];
-type JsonTest = NonNullable<JsonStep["tests"]>[number];
+type JsonPhase = NonNullable<JsonStep["phases"]>[number];
+type JsonTest = NonNullable<JsonStep["tests"] | JsonPhase["tests"]>[number];
 // The type parameter is only there to be checked, never used, hence the comment.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function noUnknownFields<_Unknown extends never>() {}
@@ -64,6 +69,7 @@ noUnknownFields<Exclude<KeysOf<JsonPanel["captions"][number]>, keyof PanelCaptio
 noUnknownFields<Exclude<KeysOf<JsonPanel["bubbles"][number]>, keyof PanelBubble>>();
 noUnknownFields<Exclude<KeysOf<JsonPanel["sfx"][number]>, keyof PanelSfx>>();
 noUnknownFields<Exclude<KeysOf<Extract<JsonPanel, { card: object }>["card"]>, keyof PanelCard>>();
+noUnknownFields<Exclude<KeysOf<JsonPhase>, keyof BossPhase>>();
 noUnknownFields<Exclude<KeysOf<JsonTest>, keyof ChallengeTest>>();
 
 // 3. Load time, exact words. These tables list the allowed values.
@@ -110,6 +116,10 @@ for (const step of looseSteps) {
         checkWord(bubble.tail, TAILS, "tail", where);
       }
     }
+  } else if (step.type === "boss" && "phases" in step) {
+    if (step.phases.length === 0) {
+      throw new Error(`episode1.json: boss "${step.id}" has no phases`);
+    }
   } else if (!(step.type === "challenge" && "tests" in step)) {
     throw new Error(`episode1.json: step "${step.id}" has unknown or wrong type "${step.type}"`);
   }
@@ -151,6 +161,9 @@ function App() {
   } else if (step.type === "scene") {
     // TypeScript now knows `step` is a scene, so it has `panels`.
     screen = <StoryScreen key={step.id} scene={step} onDone={next} />;
+  } else if (step.type === "boss") {
+    // TEMPORARY until Session 4 Part 2 builds the battle screen.
+    screen = <BossPlaceholder key={step.id} boss={step} onDone={next} />;
   } else {
     // The only other option is a challenge, so `step` has `tests`, `hints`, etc.
     const number = challengeSteps.indexOf(step) + 1;

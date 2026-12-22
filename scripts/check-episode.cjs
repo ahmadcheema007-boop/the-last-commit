@@ -34,6 +34,33 @@ const seenIds = new Set();
 const seenPanelIds = new Set();
 const missingImages = new Set();
 
+// A boss fight: its portrait must exist, and every phase must be a complete
+// challenge with a unique id.
+function checkBoss(boss) {
+  const where = `boss ${boss.id}`;
+  if (!boss.name) problems.push(`${where}: no name`);
+  if (!boss.portrait || !fs.existsSync(path.join("public", boss.portrait))) {
+    problems.push(`${where}: portrait file not found: public${boss.portrait}`);
+  }
+  if (!Array.isArray(boss.encouragement) || boss.encouragement.length === 0) {
+    problems.push(`${where}: needs at least one encouragement line`);
+  }
+  if (!Array.isArray(boss.phases) || boss.phases.length === 0) {
+    problems.push(`${where}: has no phases`);
+    return;
+  }
+  for (const phase of boss.phases) {
+    const at = `${where} phase ${phase.id}`;
+    if (seenIds.has(phase.id)) problems.push(`${at}: duplicate id "${phase.id}"`);
+    seenIds.add(phase.id);
+    for (const field of ["title", "attack", "goal", "lesson", "starter"]) {
+      if (!phase[field]) problems.push(`${at}: no ${field}`);
+    }
+    if (!Array.isArray(phase.tests) || phase.tests.length === 0) problems.push(`${at}: no tests`);
+    if (!Array.isArray(phase.hints) || phase.hints.length !== 3) problems.push(`${at}: needs 3 hints`);
+  }
+}
+
 // Records a problem if `value` isn't one of the allowed words.
 function checkWord(value, allowed, field, where) {
   if (!allowed.includes(value)) problems.push(`${where}: unknown ${field} "${value}"`);
@@ -42,6 +69,10 @@ function checkWord(value, allowed, field, where) {
 for (const step of data.steps) {
   if (seenIds.has(step.id)) problems.push(`duplicate step id "${step.id}"`);
   seenIds.add(step.id);
+  if (step.type === "boss") {
+    checkBoss(step);
+    continue;
+  }
   if (step.type !== "scene") continue; // challenges have no panels
 
   step.panels.forEach((panel, i) => {
@@ -89,7 +120,11 @@ for (const step of data.steps) {
 
 // Print the episode order, e.g. "cold-open(8) -> scene-1(12) -> E1-C1 -> ..."
 // (the number is how many panels a scene has; challenges are in capitals).
-const order = data.steps.map((s) => (s.type === "scene" ? `${s.id}(${s.panels.length})` : s.id.toUpperCase()));
+const order = data.steps.map((s) => {
+  if (s.type === "scene") return `${s.id}(${s.panels.length})`;
+  if (s.type === "boss") return `BOSS ${s.id}(${s.phases.length} phases)`;
+  return s.id.toUpperCase();
+});
 console.log(order.join(" -> "));
 console.log(`Panel images still to add: ${missingImages.size}`);
 
