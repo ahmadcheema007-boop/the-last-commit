@@ -2,9 +2,16 @@
 // The boss fight. First a dramatic title card, then the battle: the boss and its
 // health bar at the top, Jules's Sparks and the phase on the left, the Archive
 // terminal on the right, and a wall clock in the corner.
-// Session 4 Part 2: the layout and the phases. Hits, damage, Spark loss and
-// phase restarts come in Part 3.
-import { useEffect, useState } from "react";
+//
+// The rules:
+// - Correct code is a hit: one health segment breaks, then the next phase starts.
+//   Passing on the FIRST run of a phase is a clean hit: a bigger CRITICAL! effect
+//   (still exactly one segment, so no phase is ever skipped).
+// - Wrong code: the boss strikes and Jules loses a Spark.
+// - Losing all Sparks restarts only the current phase, with a hint from Mara.
+// - The last hit breaks the boss, then the story continues.
+import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import CodeTerminal from "../components/CodeTerminal";
 import SpeechBubble from "../components/SpeechBubble";
 import type { CheckResult } from "../engine/checker";
@@ -12,6 +19,12 @@ import type { Boss, Scene } from "../types";
 import StoryScreen from "./StoryScreen";
 
 const MAX_SPARKS = 3;
+
+// How long each moment lasts, in milliseconds.
+const HIT_PAUSE = 1600; // after a hit, before the next phase starts
+const STRIKE_TIME = 900; // the boss's strike effect
+const RESTART_PAUSE = 1500; // after the last Spark is lost, before the phase restarts
+const DEFEAT_TIME = 3200; // the boss breaking apart, before the ending
 
 // ---------- Small parts ----------
 
@@ -69,17 +82,85 @@ function WallClock() {
   );
 }
 
+// ---------- Effects ----------
+
+// The moment playing right now. `n` goes up every time, so React treats each
+// one as new and replays its animation, even the same kind twice in a row.
+type EffectKind = "hit" | "critical" | "strike" | "timeout" | "break";
+type Effect = { kind: EffectKind; n: number };
+
+const SFX_WORDS: Partial<Record<EffectKind, string>> = {
+  hit: "COMPILE!",
+  critical: "CRITICAL!",
+  break: "BREAK!",
+};
+
+// Full-screen layer for the big moments: the sound-effect word, the flashes,
+// and the Warden's stolen line when the code never ends.
+function EffectLayer({ effect }: { effect: Effect }) {
+  const word = SFX_WORDS[effect.kind];
+  return (
+    <div key={effect.n} className={`fx-layer fx-${effect.kind}`} aria-hidden="true">
+      {word && (
+        <motion.span
+          className="fx-word"
+          // Pop: start small and twisted, overshoot a little, settle at a tilt.
+          initial={{ scale: 0.2, rotate: -25, opacity: 0 }}
+          animate={{ scale: 1, rotate: -6, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 380, damping: 11 }}
+        >
+          {word}
+        </motion.span>
+      )}
+      {effect.kind === "timeout" && (
+        <div className="fx-echoes">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={i} style={{ animationDelay: `${i * 0.12}s` }}>Did you hear that?</span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ---------- The fight ----------
 
 type BossScreenProps = {
   boss: Boss;
-  onDone: () => void; // called after the last phase, to go on to the ending
+  onDone: () => void; // called after the boss breaks, to go on to the ending
 };
+
+// What Mara is saying at the top of the left panel, if anything.
+type MaraNote = { text: string; hint?: string };
+
+// Numbers kept for the story. Part 4 will save these in a game-state store.
+type FightStats = { sparksLost: number; cleanHits: number; runsPerPhase: number[] };
 
 function BossScreen({ boss, onDone }: BossScreenProps) {
   const [stage, setStage] = useState<"intro" | "battle">("intro");
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [check, setCheck] = useState<CheckResult | null>(null);
+  const [sparks, setSparks] = useState(MAX_SPARKS);
+  const [restarts, setRestarts] = useState(0); // times THIS phase has restarted
+  const [runs, setRuns] = useState(0); // runs in this phase, restarts included
+  const [effect, setEffect] = useState<Effect | null>(null);
+  const [mara, setMara] = useState<MaraNote | null>(null);
+  const [defeated, setDefeated] = useState(false);
+  const [stats, setStats] = useState<FightStats>({ sparksLost: 0, cleanHits: 0, runsPerPhase: [] });
+  const effectCount = useRef(0);
+
+  // Timers that are still waiting when the screen closes must not fire, so they
+  // are all remembered here and cancelled on the way out.
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  function later(ms: number, action: () => void) {
+    timers.current.push(window.setTimeout(action, ms));
+  }
+
+  function play(kind: EffectKind) {
+    effectCount.current += 1;
+    setEffect({ kind, n: effectCount.current });
+  }
 
   // The title card is an ordinary comic panel, played by the story screen.
   if (stage === "intro") {
@@ -101,65 +182,136 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
 
   const phase = boss.phases[phaseIndex];
   const isLastPhase = phaseIndex === boss.phases.length - 1;
-  const cleared = check?.passed === true;
-  // A cleared phase has lost its segment already.
-  const healthLeft = boss.phases.length - phaseIndex - (cleared ? 1 : 0);
+  const hitLanded = check?.passed === true; // this phase is beaten, waiting to move on
+  const healthLeft = boss.phases.length - phaseIndex - (hitLanded ? 1 : 0);
+  const busy = effect !== null || hitLanded; // no runs while a moment is playing
 
-  function nextPhase() {
-    if (isLastPhase) {
-      onDone();
+  // Called by the terminal: null when a run starts, then the result.
+  function handleChecked(result: CheckResult | null) {
+    setCheck(result);
+    if (result === null) return;
+    const runsNow = runs + 1;
+    setRuns(runsNow);
+
+    if (result.passed) {
+      landHit(runsNow === 1);
     } else {
-      setCheck(null);
-      setPhaseIndex(phaseIndex + 1);
+      takeStrike(result.run?.timedOut === true);
     }
   }
 
+  function landHit(clean: boolean) {
+    setStats((s) => ({
+      ...s,
+      cleanHits: s.cleanHits + (clean ? 1 : 0),
+      runsPerPhase: [...s.runsPerPhase, runs + 1],
+    }));
+
+    if (isLastPhase) {
+      play("break");
+      setDefeated(true);
+      later(DEFEAT_TIME, onDone);
+      return;
+    }
+
+    play(clean ? "critical" : "hit");
+    later(HIT_PAUSE, () => {
+      setPhaseIndex(phaseIndex + 1);
+      setCheck(null);
+      setRuns(0);
+      setRestarts(0);
+      setEffect(null);
+      setMara(phase.afterLine ? { text: phase.afterLine } : null);
+    });
+  }
+
+  function takeStrike(timedOut: boolean) {
+    const sparksLeft = sparks - 1;
+    setSparks(sparksLeft);
+    setStats((s) => ({ ...s, sparksLost: s.sparksLost + 1 }));
+    play(timedOut ? "timeout" : "strike");
+
+    if (sparksLeft > 0) {
+      later(STRIKE_TIME, () => setEffect(null));
+      return;
+    }
+    // No Sparks left: restart this phase only, with an encouraging line and the
+    // next hint (the 1st restart gives hint 1, the 2nd gives hint 2, and so on).
+    later(RESTART_PAUSE, () => {
+      const hint = phase.hints[Math.min(restarts, phase.hints.length - 1)];
+      const line = boss.encouragement[restarts % boss.encouragement.length];
+      setMara({ text: line, hint });
+      setRestarts(restarts + 1);
+      setSparks(MAX_SPARKS);
+      setEffect(null);
+    });
+  }
+
+  const screenClass = ["boss-screen", effect ? `screen-${effect.kind}` : ""].join(" ");
+
   return (
-    <div className="boss-screen">
+    <>
+      {/* The clock and the effects sit outside the shaking part of the screen:
+          anything inside an element that moves would move (and be clipped) too. */}
       <WallClock />
+      {effect && <EffectLayer effect={effect} />}
 
-      <header className="boss-header">
-        <img className="boss-portrait" src={boss.portrait} alt={boss.name} />
-        <div className="boss-info">
-          <h2 className="boss-name">{boss.name}</h2>
-          <HealthBar total={boss.phases.length} left={healthLeft} />
-          <p className="boss-attack">{phase.attack}</p>
-        </div>
-      </header>
+      <div className={screenClass}>
+        <header className="boss-header">
+          <img
+            // A new key restarts the portrait's reaction animation each time.
+            key={effect?.n ?? 0}
+            className={`boss-portrait${effect ? ` portrait-${effect.kind}` : ""}${defeated ? " defeated" : ""}`}
+            src={boss.portrait}
+            alt={boss.name}
+          />
+          <div className="boss-info">
+            <h2 className="boss-name">{boss.name}</h2>
+            <HealthBar total={boss.phases.length} left={healthLeft} />
+            <p className="boss-attack">{defeated ? "Its repeated frames collapse into one, then into nothing." : phase.attack}</p>
+          </div>
+        </header>
 
-      <div className="challenge-grid">
-        <section className="panel">
-          <Sparks left={MAX_SPARKS} />
-          <p className="phase-count">
-            Phase {phaseIndex + 1} of {boss.phases.length}
-          </p>
-          <h2 className="panel-title">{phase.title}</h2>
-          <p className="caption">{phase.goal}</p>
-          <h3 className="lesson-heading">Lesson recap</h3>
-          <p className="lesson">{phase.lesson}</p>
-        </section>
-
-        {/* key: a new phase gets a fresh terminal with that phase's starter code. */}
-        <CodeTerminal key={phase.id} challenge={phase} onChecked={setCheck} disabled={cleared}>
-          {check &&
-            (check.passed ? (
-              <div className="phase-cleared">
-                <div className="verdict-row">
-                  <div className="stamp">PHASE CLEARED</div>
-                  <button className="run-button next-button" onClick={nextPhase}>
-                    {isLastPhase ? "Finish ▶" : "Next phase ▶"}
-                  </button>
-                </div>
-                {phase.afterLine && (
-                  <SpeechBubble speaker="mara" text={phase.afterLine} tail="down-left" />
+        <div className="challenge-grid">
+          <section className="panel">
+            <Sparks left={sparks} />
+            {mara && (
+              <div className="mara-note">
+                <SpeechBubble speaker="mara" text={mara.text} tail="down-left" />
+                {mara.hint && (
+                  <div className="mara-hint">
+                    <span className="mara-hint-label">HINT</span>
+                    <pre>{mara.hint}</pre>
+                  </div>
                 )}
               </div>
-            ) : (
-              <div className="fail-caption">{check.reason}</div>
-            ))}
-        </CodeTerminal>
+            )}
+            <p className="phase-count">
+              Phase {phaseIndex + 1} of {boss.phases.length}
+            </p>
+            <h2 className="panel-title">{phase.title}</h2>
+            <p className="caption">{phase.goal}</p>
+            <h3 className="lesson-heading">Lesson recap</h3>
+            <p className="lesson">{phase.lesson}</p>
+          </section>
+
+          {/* key: a new phase, or a restart, gets a fresh terminal with the starter code. */}
+          <CodeTerminal
+            key={`${phase.id}-${restarts}`}
+            challenge={phase}
+            onChecked={handleChecked}
+            disabled={busy}
+          >
+            {check && !check.passed && <div className="fail-caption">{check.reason}</div>}
+            {sparks === 0 && <p className="restart-note">Out of Sparks. The phase restarts...</p>}
+          </CodeTerminal>
+        </div>
+
+        {/* Not shown yet: kept for Part 4, which saves these numbers. */}
+        <span hidden data-sparks-lost={stats.sparksLost} data-clean-hits={stats.cleanHits}
+          data-runs={stats.runsPerPhase.join(",")} />
       </div>
-    </div>
+    </>
   );
 }
 

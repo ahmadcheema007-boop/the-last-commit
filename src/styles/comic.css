@@ -1052,3 +1052,200 @@
 @media (prefers-reduced-motion: reduce) {
   .wall-clock.stuck { animation: none; }
 }
+
+/* ---------- Boss fight: combat effects ---------- */
+/* Each effect is a class on .boss-screen (screen-hit, screen-strike...), plus a
+   full-screen .fx-layer on top. Like the panel effects, these move things with
+   `translate`, so they never fight Motion's `transform`. */
+
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* clicks go straight through to the page */
+}
+
+/* COMPILE! / CRITICAL! / BREAK! */
+.fx-word {
+  display: inline-block;
+  font-family: var(--font-title);
+  font-size: clamp(64px, 12vw, 160px);
+  letter-spacing: 4px;
+  line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: 3px var(--ink);
+  text-shadow: 6px 6px 0 var(--ink);
+}
+.fx-critical .fx-word {
+  font-size: clamp(80px, 16vw, 220px);
+  color: var(--caption);
+  text-shadow: 8px 8px 0 var(--ink), 0 0 40px rgba(245, 213, 71, 0.8);
+}
+.fx-break .fx-word {
+  font-size: clamp(80px, 16vw, 220px);
+  color: #ff3b4f;
+}
+
+/* Flashes: white for a CRITICAL, red when the boss strikes. */
+.fx-critical::before,
+.fx-strike::before,
+.fx-timeout::before,
+.fx-break::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  animation: fx-flash 0.6s ease-out;
+}
+.fx-critical::before { background: #fff; }
+.fx-strike::before,
+.fx-timeout::before { background: rgba(214, 40, 57, 0.45); }
+.fx-break::before { background: #fff; animation-duration: 1s; }
+@keyframes fx-flash {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* A time-out: the Warden's stolen line, repeating like ghost frames. */
+.fx-echoes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2em;
+  font-family: var(--font-title);
+  font-size: clamp(36px, 7vw, 90px);
+  letter-spacing: 3px;
+  color: #ff3b4f;
+  text-shadow: -6px 0 0 rgba(40, 120, 255, 0.8), 6px 0 0 rgba(255, 40, 60, 0.8);
+}
+.fx-echoes span {
+  opacity: 0;
+  animation: echo-fade 1.2s ease-out forwards;
+}
+@keyframes echo-fade {
+  0% { opacity: 0; translate: -20px 0; }
+  25% { opacity: 0.9; translate: 6px 0; }
+  100% { opacity: 0; translate: 0 0; }
+}
+
+/* Screen shakes. A normal hit shakes once; a CRITICAL shakes harder and longer. */
+.screen-hit { animation: panel-shake 0.45s ease-out; }
+.screen-critical { animation: big-shake 0.7s ease-out; }
+.screen-break { animation: big-shake 0.9s ease-out; }
+@keyframes big-shake {
+  0%, 100% { translate: 0 0; }
+  10% { translate: -22px 8px; }
+  25% { translate: 20px -8px; }
+  40% { translate: -16px 5px; }
+  55% { translate: 12px -4px; }
+  70% { translate: -6px 2px; }
+  85% { translate: 3px 0; }
+}
+
+/* The boss strikes: the whole screen glitches red/blue (the same jitter and
+   fringes as a glitching panel). */
+.screen-strike,
+.screen-timeout {
+  animation: glitch-jitter 0.3s steps(1) 3;
+}
+.screen-strike > *,
+.screen-timeout > * {
+  animation: glitch-fringe 0.3s steps(1) 3;
+}
+.screen-timeout > * {
+  filter: grayscale(0.7);
+}
+
+/* The portrait reacts: it flinches when hit, lunges when it strikes. */
+.portrait-hit,
+.portrait-critical { animation: portrait-flinch 0.5s ease-out; }
+.portrait-strike,
+.portrait-timeout { animation: portrait-lunge 0.45s ease-out; }
+@keyframes portrait-flinch {
+  0% { filter: brightness(3); translate: 0 0; }
+  30% { translate: 10px -4px; }
+  100% { filter: none; translate: 0 0; }
+}
+@keyframes portrait-lunge {
+  0%, 100% { scale: 1; }
+  40% { scale: 1.15; }
+}
+
+/* The final hit: the portrait splits into red and blue copies, jerks about and
+   fades into nothing. `forwards` keeps it gone at the end. */
+.boss-portrait.defeated {
+  animation: portrait-shatter 2.2s steps(12) forwards;
+}
+@keyframes portrait-shatter {
+  0% { opacity: 1; filter: none; translate: 0 0; }
+  15% { filter: drop-shadow(-8px 0 0 rgba(255, 40, 60, 0.9)) drop-shadow(8px 0 0 rgba(40, 120, 255, 0.9)); translate: -6px 0; }
+  35% { clip-path: inset(0 0 55% 0); translate: 8px 0; opacity: 0.9; }
+  50% { clip-path: inset(40% 0 0 0); translate: -10px 0; opacity: 0.7; }
+  70% { clip-path: inset(20% 0 30% 0); translate: 4px 0; opacity: 0.45; filter: drop-shadow(-14px 0 0 rgba(255, 40, 60, 0.9)) drop-shadow(14px 0 0 rgba(40, 120, 255, 0.9)); }
+  100% { opacity: 0; clip-path: inset(48% 0 48% 0); translate: 0 0; }
+}
+
+/* A lost Spark pops away. */
+.spark.spent {
+  animation: spark-lost 0.4s ease-out;
+}
+@keyframes spark-lost {
+  0% { scale: 1.6; color: var(--danger); opacity: 1; }
+  100% { scale: 1; }
+}
+
+/* Mara's line at the start of a phase, or after a restart. */
+.mara-note {
+  margin-bottom: 18px;
+  font-size: 15px;
+}
+.mara-hint {
+  border: 3px solid var(--ink);
+  background: #fff7d6;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.mara-hint-label {
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #8a2131;
+}
+.mara-hint pre {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  font-family: var(--font-body);
+}
+
+.restart-note {
+  margin: 0 0 16px;
+  color: var(--amber);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Reduced motion: no shaking, jitter or flashing. The words still appear
+   (Motion fades them in instead of popping) and the boss still fades away. */
+@media (prefers-reduced-motion: reduce) {
+  .screen-hit, .screen-critical, .screen-break,
+  .screen-strike, .screen-timeout,
+  .screen-strike > *, .screen-timeout > *,
+  .portrait-hit, .portrait-critical, .portrait-strike, .portrait-timeout,
+  .spark.spent,
+  .fx-layer::before {
+    animation: none;
+  }
+  .fx-echoes span { animation: echo-fade-still 1.2s ease-out forwards; }
+  .boss-portrait.defeated { animation: fade-away 1.5s ease-out forwards; }
+}
+@keyframes echo-fade-still {
+  0%, 100% { opacity: 0; }
+  30% { opacity: 0.9; }
+}
+@keyframes fade-away {
+  to { opacity: 0; }
+}
