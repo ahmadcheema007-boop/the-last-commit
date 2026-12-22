@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { whenReady } from "./engine/runner";
-import BossPlaceholder from "./screens/BossPlaceholder";
+import BossScreen from "./screens/BossScreen";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import StoryScreen from "./screens/StoryScreen";
 import TitleScreen from "./screens/TitleScreen";
@@ -162,8 +162,7 @@ function App() {
     // TypeScript now knows `step` is a scene, so it has `panels`.
     screen = <StoryScreen key={step.id} scene={step} onDone={next} />;
   } else if (step.type === "boss") {
-    // TEMPORARY until Session 4 Part 2 builds the battle screen.
-    screen = <BossPlaceholder key={step.id} boss={step} onDone={next} />;
+    screen = <BossScreen key={step.id} boss={step} onDone={next} />;
   } else {
     // The only other option is a challenge, so `step` has `tests`, `hints`, etc.
     const number = challengeSteps.indexOf(step) + 1;
@@ -187,6 +186,9 @@ function App() {
       ) : step?.type === "scene" ? (
         // Scenes fill the whole window, so they get no page header either.
         screen
+      ) : step?.type === "boss" ? (
+        // The boss fight has its own header (the Warden and its health bar).
+        <main className="app">{screen}</main>
       ) : (
         <main className="app">
           <h1 className="app-title">THE LAST COMMIT</h1>

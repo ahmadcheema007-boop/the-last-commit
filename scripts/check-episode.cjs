@@ -39,6 +39,7 @@ const missingImages = new Set();
 function checkBoss(boss) {
   const where = `boss ${boss.id}`;
   if (!boss.name) problems.push(`${where}: no name`);
+  if (!boss.introSfx) problems.push(`${where}: no introSfx`);
   if (!boss.portrait || !fs.existsSync(path.join("public", boss.portrait))) {
     problems.push(`${where}: portrait file not found: public${boss.portrait}`);
   }

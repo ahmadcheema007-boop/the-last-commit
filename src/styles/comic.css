@@ -879,3 +879,176 @@
 .panels-ready { color: var(--granted); }
 .panels-missing { color: #ff6b6b; }
 .panels-card, .panels-checking { color: #8a94ad; }
+
+
+/* ---------- Boss fight ---------- */
+.boss-screen {
+  text-align: left;
+}
+
+/* The boss: portrait on the left, name, health bar and its attack beside it.
+   Room is kept on the right for the wall clock. */
+.boss-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 8px 0 28px;
+  padding: 16px 132px 16px 16px;
+  background: radial-gradient(ellipse at 20% 50%, #2a0d14, #07090f 70%);
+  border: 4px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.boss-portrait {
+  flex: none;
+  width: 150px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center 15%;
+  border: 3px solid var(--ink);
+  background: #0b0f1a;
+}
+
+.boss-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.boss-name {
+  margin: 0 0 12px;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(32px, 5vw, 56px);
+  letter-spacing: 3px;
+  line-height: 1;
+  color: #ff3b4f;
+  -webkit-text-stroke: 1px var(--ink);
+  text-shadow: 3px 3px 0 var(--ink), 0 0 18px rgba(255, 59, 79, 0.5);
+}
+
+.boss-attack {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--text-light);
+}
+
+/* Three chunky segments. A broken one goes dark with a crack across it. */
+.health-bar {
+  display: flex;
+  gap: 6px;
+  max-width: 520px;
+}
+.health-segment {
+  flex: 1;
+  height: 26px;
+  background: linear-gradient(#ff5a6a, #c8102e);
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.25);
+  transition: background 0.3s, opacity 0.3s;
+}
+.health-segment.broken {
+  background:
+    linear-gradient(115deg, transparent 46%, #555 47%, #555 53%, transparent 54%),
+    #1b1d24;
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+/* Jules's Sparks, at the top of the left panel. */
+.sparks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.sparks-label {
+  margin-right: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+.spark {
+  font-size: 34px;
+  line-height: 1;
+  color: var(--amber);
+  -webkit-text-stroke: 1.5px var(--ink);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+.spark.spent {
+  color: transparent;
+  text-shadow: none;
+  opacity: 0.5;
+}
+
+.phase-count {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #8a2131;
+}
+
+/* Mara's line after a phase. The bubble's sizes are in em, so set a size here. */
+.phase-cleared {
+  margin-bottom: 16px;
+  font-size: 16px;
+}
+.phase-cleared .verdict-row {
+  margin-bottom: 20px;
+}
+
+/* The wall clock: pinned to the top-right corner of the window. */
+.wall-clock {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100px;
+  padding: 8px 6px 6px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.wall-clock svg {
+  width: 72px;
+  height: 72px;
+}
+.clock-face { fill: #fffaf0; stroke: var(--ink); stroke-width: 4; }
+.clock-tick { stroke: var(--ink); stroke-width: 3; }
+.clock-hour, .clock-minute { stroke: var(--ink); stroke-linecap: round; }
+.clock-hour { stroke-width: 5; }
+.clock-minute { stroke-width: 3.5; }
+.clock-second { stroke: var(--danger); stroke-width: 2; stroke-linecap: round; }
+.clock-pin { fill: var(--ink); }
+.clock-digits {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+/* At 11:59:59 the clock is stuck: it twitches like a bad signal. */
+.wall-clock.stuck {
+  animation: glitch-jitter 0.9s steps(1) infinite;
+}
+.wall-clock.stuck .clock-digits {
+  color: var(--danger);
+}
+
+/* Small screens: the portrait shrinks and the clock moves out of the header. */
+@media (max-width: 640px) {
+  .boss-header { padding-right: 16px; gap: 14px; }
+  .boss-portrait { width: 90px; }
+  .wall-clock { position: static; flex-direction: row; width: auto; margin-bottom: 12px; box-shadow: 3px 3px 0 var(--ink); }
+  .wall-clock svg { width: 40px; height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall-clock.stuck { animation: none; }
+}

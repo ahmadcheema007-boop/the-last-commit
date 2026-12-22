@@ -11,11 +11,23 @@ export type CheckResult = {
 
 // Runs every test for a challenge. Stops at the first problem.
 export async function checkChallenge(challenge: Challenge, playerCode: string): Promise<CheckResult> {
+  // First, make sure the player used the required idea (e.g. a for loop). This
+  // comes before running anything, so deleting the loop gets the story message
+  // ("Keep ZERO's while loop") instead of a confusing output message.
+  // The code still runs once (with the first test's setup), so the console shows
+  // what it printed.
+  if (challenge.mustContain && !containsWord(playerCode, challenge.mustContain)) {
+    return {
+      passed: false,
+      reason: challenge.mustContainMessage ?? `Your code needs to use ${challenge.mustContain}.`,
+      run: await runPython(withSetup(challenge, challenge.tests[0], playerCode)),
+    };
+  }
+
   let lastRun: RunResult | undefined;
 
   for (const test of challenge.tests) {
-    const setup = fillPlaceholders(challenge.setup ?? "", test.values ?? {});
-    const fullCode = setup ? setup + "\n" + playerCode : playerCode;
+    const fullCode = withSetup(challenge, test, playerCode);
     const varNames = Object.keys(test.expectVars ?? {});
 
     const run = await runPython(fullCode, varNames);
@@ -27,16 +39,14 @@ export async function checkChallenge(challenge: Challenge, playerCode: string): 
     }
   }
 
-  // All tests passed. Now make sure the player used the required idea (e.g. a for loop).
-  if (challenge.mustContain && !containsWord(playerCode, challenge.mustContain)) {
-    return {
-      passed: false,
-      reason: challenge.mustContainMessage ?? `Your code needs to use ${challenge.mustContain}.`,
-      run: lastRun,
-    };
-  }
-
   return { passed: true, run: lastRun };
+}
+
+// The code that actually runs for one test: the challenge's setup lines (with
+// this test's values filled in), then the player's code.
+function withSetup(challenge: Challenge, test: ChallengeTest | undefined, playerCode: string): string {
+  const setup = fillPlaceholders(challenge.setup ?? "", test?.values ?? {});
+  return setup ? setup + "\n" + playerCode : playerCode;
 }
 
 // True if `word` appears in `code` as a whole word: "for" matches "for i in ..."

@@ -457,6 +457,7 @@
       "type": "boss",
       "id": "boss-fight",
       "name": "THE LOOP WARDEN",
+      "introSfx": "SKRRZZZT",
       "portrait": "/assets/characters/warden-neutral.jpg",
       "phases": [
         {
@@ -479,7 +480,7 @@
             "power -= 1 takes 1 away from power each time the loop runs.",
             "power = 3\nwhile power > 0:\n    print(\"Warden attacks!\")\n    power -= 1"
           ],
-          "afterLine": "It's stuck mid-swing. Now its shields!"
+          "afterLine": "It's stuck mid-swing. Now the shields."
         },
         {
           "id": "e1-b2",

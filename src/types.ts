@@ -107,6 +107,7 @@ export type VarInfo =
   export type Boss = {
     id: string;
     name: string; // shown above the health bar, e.g. "THE LOOP WARDEN"
+    introSfx: string; // the sound effect on the title card before the fight, e.g. "SKRRZZZT"
     portrait: string; // e.g. "/assets/characters/warden-neutral.jpg"
     phases: BossPhase[];
     encouragement: string[]; // Mara's lines when all Sparks are lost (used in turn)
