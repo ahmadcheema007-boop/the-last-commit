@@ -9,12 +9,14 @@
 //   (still exactly one segment, so no phase is ever skipped).
 // - Wrong code: the boss strikes and Jules loses a Spark.
 // - Losing all Sparks restarts only the current phase, with a hint from Mara.
-// - The last hit breaks the boss, then the story continues.
+// - The last hit breaks the boss. When that's finished, Continue goes on.
+// Every number the story needs later is saved in the game-state store.
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import CodeTerminal from "../components/CodeTerminal";
 import SpeechBubble from "../components/SpeechBubble";
 import type { CheckResult } from "../engine/checker";
+import { EMPTY_BOSS_STATS, updateBossStats } from "../engine/gameState";
 import type { Boss, Scene } from "../types";
 import StoryScreen from "./StoryScreen";
 
@@ -24,7 +26,7 @@ const MAX_SPARKS = 3;
 const HIT_PAUSE = 1600; // after a hit, before the next phase starts
 const STRIKE_TIME = 900; // the boss's strike effect
 const RESTART_PAUSE = 1500; // after the last Spark is lost, before the phase restarts
-const DEFEAT_TIME = 3200; // the boss breaking apart, before the ending
+const DEFEAT_TIME = 3200; // the boss breaking apart, before Continue appears
 
 // ---------- Small parts ----------
 
@@ -127,14 +129,11 @@ function EffectLayer({ effect }: { effect: Effect }) {
 
 type BossScreenProps = {
   boss: Boss;
-  onDone: () => void; // called after the boss breaks, to go on to the ending
+  onDone: () => void; // called when the player continues after the boss breaks
 };
 
 // What Mara is saying at the top of the left panel, if anything.
 type MaraNote = { text: string; hint?: string };
-
-// Numbers kept for the story. Part 4 will save these in a game-state store.
-type FightStats = { sparksLost: number; cleanHits: number; runsPerPhase: number[] };
 
 function BossScreen({ boss, onDone }: BossScreenProps) {
   const [stage, setStage] = useState<"intro" | "battle">("intro");
@@ -146,7 +145,7 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
   const [effect, setEffect] = useState<Effect | null>(null);
   const [mara, setMara] = useState<MaraNote | null>(null);
   const [defeated, setDefeated] = useState(false);
-  const [stats, setStats] = useState<FightStats>({ sparksLost: 0, cleanHits: 0, runsPerPhase: [] });
+  const [canContinue, setCanContinue] = useState(false); // true once the boss has broken apart
   const effectCount = useRef(0);
 
   // Timers that are still waiting when the screen closes must not fire, so they
@@ -155,6 +154,31 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   function later(ms: number, action: () => void) {
     timers.current.push(window.setTimeout(action, ms));
+  }
+
+  // Space or Enter continues too, once the Continue button is showing. Keys typed
+  // into the code editor (a textarea) or on a focused button are left alone.
+  useEffect(() => {
+    if (!canContinue) return;
+    function handleKey(event: KeyboardEvent) {
+      if (event.repeat || (event.key !== " " && event.key !== "Enter")) return;
+      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLButtonElement) return;
+      event.preventDefault();
+      onDone();
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [canContinue, onDone]);
+
+  // Records into this boss's saved numbers.
+  function record(change: Parameters<typeof updateBossStats>[1]) {
+    updateBossStats(boss.id, change);
+  }
+
+  // Leaving the title card starts a new fight, so any old numbers are cleared.
+  function startFight() {
+    updateBossStats(boss.id, () => EMPTY_BOSS_STATS);
+    setStage("battle");
   }
 
   function play(kind: EffectKind) {
@@ -177,7 +201,7 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
         },
       ],
     };
-    return <StoryScreen scene={introScene} onDone={() => setStage("battle")} />;
+    return <StoryScreen scene={introScene} onDone={startFight} />;
   }
 
   const phase = boss.phases[phaseIndex];
@@ -201,7 +225,7 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
   }
 
   function landHit(clean: boolean) {
-    setStats((s) => ({
+    record((s) => ({
       ...s,
       cleanHits: s.cleanHits + (clean ? 1 : 0),
       runsPerPhase: [...s.runsPerPhase, runs + 1],
@@ -210,7 +234,10 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
     if (isLastPhase) {
       play("break");
       setDefeated(true);
-      later(DEFEAT_TIME, onDone);
+      later(DEFEAT_TIME, () => {
+        setEffect(null);
+        setCanContinue(true);
+      });
       return;
     }
 
@@ -228,7 +255,7 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
   function takeStrike(timedOut: boolean) {
     const sparksLeft = sparks - 1;
     setSparks(sparksLeft);
-    setStats((s) => ({ ...s, sparksLost: s.sparksLost + 1 }));
+    record((s) => ({ ...s, sparksLost: s.sparksLost + 1 }));
     play(timedOut ? "timeout" : "strike");
 
     if (sparksLeft > 0) {
@@ -238,7 +265,13 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
     // No Sparks left: restart this phase only, with an encouraging line and the
     // next hint (the 1st restart gives hint 1, the 2nd gives hint 2, and so on).
     later(RESTART_PAUSE, () => {
-      const hint = phase.hints[Math.min(restarts, phase.hints.length - 1)];
+      const hintIndex = Math.min(restarts, phase.hints.length - 1);
+      const hint = phase.hints[hintIndex];
+      // The last hint is the full answer. Count it once per phase, separately
+      // from ECHO's answers (it doesn't change ZERO's line at the end).
+      if (restarts === phase.hints.length - 1) {
+        record((s) => ({ ...s, maraAnswers: s.maraAnswers + 1 }));
+      }
       const line = boss.encouragement[restarts % boss.encouragement.length];
       setMara({ text: line, hint });
       setRestarts(restarts + 1);
@@ -259,8 +292,10 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
       <div className={screenClass}>
         <header className="boss-header">
           <img
-            // A new key restarts the portrait's reaction animation each time.
-            key={effect?.n ?? 0}
+            // A new key restarts the portrait's reaction animation each time. Once
+            // the boss is defeated the key stays put, so the break-apart animation
+            // plays once and isn't restarted when the effect ends.
+            key={defeated ? "defeated" : (effect?.n ?? 0)}
             className={`boss-portrait${effect ? ` portrait-${effect.kind}` : ""}${defeated ? " defeated" : ""}`}
             src={boss.portrait}
             alt={boss.name}
@@ -269,6 +304,11 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
             <h2 className="boss-name">{boss.name}</h2>
             <HealthBar total={boss.phases.length} left={healthLeft} />
             <p className="boss-attack">{defeated ? "Its repeated frames collapse into one, then into nothing." : phase.attack}</p>
+            {canContinue && (
+              <button className="run-button next-button boss-continue" onClick={onDone} autoFocus>
+                Continue ▶
+              </button>
+            )}
           </div>
         </header>
 
@@ -306,10 +346,6 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
             {sparks === 0 && <p className="restart-note">Out of Sparks. The phase restarts...</p>}
           </CodeTerminal>
         </div>
-
-        {/* Not shown yet: kept for Part 4, which saves these numbers. */}
-        <span hidden data-sparks-lost={stats.sparksLost} data-clean-hits={stats.cleanHits}
-          data-runs={stats.runsPerPhase.join(",")} />
       </div>
     </>
   );

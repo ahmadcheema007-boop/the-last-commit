@@ -1249,3 +1249,8 @@
 @keyframes fade-away {
   to { opacity: 0; }
 }
+
+/* Continue, under the broken boss. */
+.boss-continue {
+  margin: 16px 0 0;
+}
