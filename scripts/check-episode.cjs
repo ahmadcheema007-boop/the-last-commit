@@ -135,6 +135,22 @@ for (const step of data.steps) {
   }
 }
 
+// The recap screen after the end card: a title, the abilities, the next episode.
+const recap = data.recap;
+if (!recap) {
+  problems.push("no recap (the \"What you learned\" screen)");
+} else {
+  if (!recap.title) problems.push("recap: no title");
+  if (!recap.nextEpisode) problems.push("recap: no nextEpisode");
+  if (!Array.isArray(recap.abilities) || recap.abilities.length === 0) problems.push("recap: no abilities");
+  const names = new Set();
+  for (const ability of recap.abilities ?? []) {
+    if (!ability.name || !ability.text) problems.push(`recap ability "${ability.name ?? "?"}": needs a name and a text`);
+    if (names.has(ability.name)) problems.push(`recap: duplicate ability "${ability.name}"`);
+    names.add(ability.name);
+  }
+}
+
 const order = data.steps.map((s) => {
   if (s.type === "scene") return `${s.id}(${s.panels.length})`;
   if (s.type === "boss") return `BOSS ${s.id}(${s.phases.length} phases)`;

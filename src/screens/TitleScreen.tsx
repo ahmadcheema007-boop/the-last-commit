@@ -1,5 +1,6 @@
 // src/screens/TitleScreen.tsx
-// A TV-style opening sequence (about 15 seconds), then a START button.
+// A TV-style opening sequence (about 15 seconds), then a START button, or
+// CONTINUE and NEW GAME when there's a save.
 //
 // Timeline (seconds):
 //   0-1        black screen with faint static
@@ -9,13 +10,13 @@
 //   8.5-9.5    a short glitch on the title, then it settles brighter
 //   9.5-11.5   the tagline types out
 //   11.5-12.5  "EPISODE 1: THE LOOP" fades in
-//   12.5+      START and the Archive status line appear
+//   12.5+      the buttons and the Archive status line appear
 // Everything after the credit is written as its original time + SHIFT.
 //
 // A click or keypress before the end skips to the final state. Players who ask
 // their system for reduced motion see the credit with a simple fade, then the
 // final state.
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type MouseEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 const TITLE = "THE LAST COMMIT";
@@ -80,14 +81,65 @@ function Credit({ delay }: { delay: number }) {
 
 type SequenceProps = {
   instant: boolean; // true = show the final state without animating
-  done: boolean; // true = show START and the status line
+  done: boolean; // true = show the buttons and the status line
   status: string;
-  onStart: () => void;
+  hasSave: boolean; // true = CONTINUE and NEW GAME instead of START
+  confirming: boolean; // true = NEW GAME was pressed: ask "Start over?"
+  setConfirming: (confirming: boolean) => void;
+  onContinue: () => void;
+  onNewGame: () => void;
 };
+
+// The buttons at the end of the sequence.
+function TitleButtons({ hasSave, confirming, setConfirming, onContinue, onNewGame }: Omit<SequenceProps, "instant" | "done" | "status">) {
+  // Every button stops its click here, so it doesn't also count as a "skip" click.
+  const press = (action: () => void) => (event: MouseEvent) => {
+    event.stopPropagation();
+    action();
+  };
+
+  if (!hasSave) {
+    return (
+      <button className="run-button title-start" onClick={press(onNewGame)}>
+        START
+      </button>
+    );
+  }
+
+  if (confirming) {
+    // "No" gets the focus, so pressing Enter by accident keeps the save.
+    return (
+      <div className="title-confirm" role="alertdialog" aria-labelledby="confirm-heading" aria-describedby="confirm-text">
+        <p id="confirm-heading" className="title-confirm-heading">Start over?</p>
+        <p id="confirm-text">
+          This erases your saved progress: your place in the story, your code, the boss fight and
+          every time you opened ECHO's Answer.
+        </p>
+        <button className="run-button confirm-yes" onClick={press(onNewGame)}>
+          Yes, start over
+        </button>
+        <button className="run-button" onClick={press(() => setConfirming(false))} autoFocus>
+          No, keep my save
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="title-buttons">
+      <button className="run-button title-start" onClick={press(onContinue)}>
+        CONTINUE
+      </button>
+      <button className="run-button title-new" onClick={press(() => setConfirming(true))}>
+        NEW GAME
+      </button>
+    </div>
+  );
+}
 
 // Everything on the title screen. It's its own component so TitleScreen can
 // restart it in "instant" mode (with a new key) when the player skips.
-function Sequence({ instant, done, status, onStart }: SequenceProps) {
+function Sequence({ instant, done, status, ...buttons }: SequenceProps) {
   // initial={false} tells Motion: start at the `animate` values, don't animate.
   // So in instant mode every element simply appears in its final state.
   function from<T>(values: T): T | false {
@@ -196,18 +248,9 @@ function Sequence({ instant, done, status, onStart }: SequenceProps) {
         </motion.p>
 
         {done && (
-          <motion.button
-            className="run-button title-start"
-            initial={from({ opacity: 0 })}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            onClick={(event) => {
-              event.stopPropagation(); // don't also count as a "skip" click
-              onStart();
-            }}
-          >
-            START
-          </motion.button>
+          <motion.div initial={from({ opacity: 0 })} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
+            <TitleButtons {...buttons} />
+          </motion.div>
         )}
       </div>
 
@@ -227,14 +270,17 @@ function Sequence({ instant, done, status, onStart }: SequenceProps) {
 
 type TitleScreenProps = {
   status: string; // the Archive status line, e.g. "Archive fragment online"
-  onStart: () => void;
+  hasSave: boolean; // true = show CONTINUE and NEW GAME instead of START
+  onContinue: () => void; // pick up at the saved step
+  onNewGame: () => void; // wipe the save and start from the beginning
 };
 
-function TitleScreen({ status, onStart }: TitleScreenProps) {
+function TitleScreen({ status, hasSave, onContinue, onNewGame }: TitleScreenProps) {
   const reduceMotion = useReducedMotion(); // true if the player asked for less motion
   const [skipped, setSkipped] = useState(false);
   const [timeUp, setTimeUp] = useState(false);
   const [reducedCreditOver, setReducedCreditOver] = useState(false);
+  const [confirming, setConfirming] = useState(false); // the "Start over?" question is showing
 
   // Reduced motion: first the credit on its own, then the final state.
   const showReducedCredit = reduceMotion === true && !skipped && !reducedCreditOver;
@@ -258,23 +304,29 @@ function TitleScreen({ status, onStart }: TitleScreenProps) {
     return () => clearTimeout(timer);
   }, [showReducedCredit]);
 
-  // Keys: before the end, any key skips. At the end, Enter or Space starts.
+  // Keys: before the end, any key skips. At the end, Enter or Space picks the
+  // main button (CONTINUE if there's a save, otherwise START), and Escape
+  // answers "No" to "Start over?".
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
       if (event.repeat) return; // ignore a held-down key repeating
       if (!done) {
         event.preventDefault();
         setSkipped(true);
+      } else if (event.key === "Escape" && confirming) {
+        setConfirming(false);
       } else if (event.key === "Enter" || event.key === " ") {
-        // preventDefault stops Space scrolling the page, and stops a focused
-        // START button from also "clicking" and calling onStart a second time.
-        event.preventDefault();
-        onStart();
+        // A focused button (the player tabbed to it, or "No" in the question)
+        // presses itself, so leave the key to it.
+        if (event.target instanceof HTMLButtonElement || confirming) return;
+        event.preventDefault(); // stops Space scrolling the page
+        if (hasSave) onContinue();
+        else onNewGame();
       }
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [done, onStart]);
+  }, [done, confirming, hasSave, onContinue, onNewGame]);
 
   return (
     // A click anywhere before the end skips the sequence.
@@ -283,7 +335,17 @@ function TitleScreen({ status, onStart }: TitleScreenProps) {
         <Credit delay={REDUCED_CREDIT_START} />
       ) : (
         // A new key makes React start Sequence fresh, this time in instant mode.
-        <Sequence key={instant ? "instant" : "animated"} instant={instant} done={done} status={status} onStart={onStart} />
+        <Sequence
+          key={instant ? "instant" : "animated"}
+          instant={instant}
+          done={done}
+          status={status}
+          hasSave={hasSave}
+          confirming={confirming}
+          setConfirming={setConfirming}
+          onContinue={onContinue}
+          onNewGame={onNewGame}
+        />
       )}
     </div>
   );

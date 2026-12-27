@@ -1,12 +1,14 @@
 // src/App.tsx
-// Plays Episode 1: a list of steps (scenes and challenges) in order.
+// Plays Episode 1: a list of steps (scenes, challenges, a boss) in order, then
+// the recap screen. Progress is saved after every finished step.
 import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
-import { updateGameState } from "./engine/gameState";
+import { getGameState, resetGameState, updateGameState, useGameState } from "./engine/gameState";
 import { whenReady } from "./engine/runner";
 import type { Helper } from "./components/HintPanel";
 import BossScreen from "./screens/BossScreen";
 import ChallengeScreen from "./screens/ChallengeScreen";
+import RecapScreen from "./screens/RecapScreen";
 import StoryScreen from "./screens/StoryScreen";
 import TitleScreen from "./screens/TitleScreen";
 import episode1 from "./content/episode1.json";
@@ -24,6 +26,8 @@ import type {
   PanelEffect,
   PanelSfx,
   Position,
+  Recap,
+  RecapAbility,
   Scene,
   StoryPanel,
   Tail,
@@ -83,6 +87,11 @@ noUnknownFields<Exclude<KeysOf<JsonPanel["sfx"][number]>, keyof PanelSfx>>();
 noUnknownFields<Exclude<KeysOf<Extract<JsonPanel, { card: object }>["card"]>, keyof PanelCard>>();
 noUnknownFields<Exclude<KeysOf<JsonPhase>, keyof BossPhase>>();
 noUnknownFields<Exclude<KeysOf<JsonTest>, keyof ChallengeTest>>();
+noUnknownFields<Exclude<keyof typeof episode1.recap, keyof Recap>>();
+noUnknownFields<Exclude<KeysOf<(typeof episode1.recap.abilities)[number]>, keyof RecapAbility>>();
+
+// The recap screen's words. (Plain text only, so no load-time checks needed.)
+const recap: Recap = episode1.recap;
 
 // 3. Load time, exact words. These tables list the allowed values.
 //    `satisfies Record<CharacterId, true>` means: if a character is added to
@@ -149,6 +158,9 @@ function helperFor(stepIndex: number): Helper {
 // Only the challenge steps, for the "Challenge X of 4" label.
 const challengeSteps = steps.filter((step) => step.type === "challenge");
 
+// How many boss phases the episode has, for "Clean hits: 2 of 3" on the recap.
+const bossPhases = steps.reduce((sum, step) => sum + (step.type === "boss" ? step.phases.length : 0), 0);
+
 function App() {
   const [status, setStatus] = useState("Archive loading...");
   const [index, setIndex] = useState(0);
@@ -160,14 +172,30 @@ function App() {
       .catch((err) => setStatus("Archive failed to load: " + String(err)));
   }, []);
 
-  const next = () => setIndex(index + 1);
+  // A save exists once the player has finished the first step.
+  const hasSave = useGameState().step > 0;
 
-  // useCallback keeps this the same function between renders, so TitleScreen's
+  // A step is finished: save where to pick up, then show the next one.
+  const next = () => {
+    const after = index + 1;
+    updateGameState((old) => ({ ...old, step: after }));
+    setIndex(after);
+  };
+
+  // useCallback keeps these the same functions between renders, so TitleScreen's
   // key listener isn't removed and re-added every time the status line changes.
-  // START begins a new playthrough, so ECHO's Answer count starts again at 0.
-  // (Session 5 Part 3 adds CONTINUE, which will keep it.)
-  const startGame = useCallback(() => {
-    updateGameState((old) => ({ ...old, echoAnswers: [] }));
+  // CONTINUE: pick up at the saved step, keeping everything else (ECHO count too).
+  // Math.min guards against a save from a longer version of the episode.
+  const continueGame = useCallback(() => {
+    setIndex(Math.min(getGameState().step, steps.length));
+    setStarted(true);
+  }, []);
+
+  // NEW GAME (after "Start over?"), START with no save, and Play again:
+  // wipe the save and start from the first step.
+  const newGame = useCallback(() => {
+    resetGameState();
+    setIndex(0);
     setStarted(true);
   }, []);
   const step: EpisodeStep | undefined = steps[index];
@@ -175,13 +203,8 @@ function App() {
   // Pick the screen for the current step.
   let screen;
   if (step === undefined) {
-    // Past the last step: the episode is over.
-    screen = (
-      <div className="panel complete">
-        <h2 className="panel-title">Episode 1 challenges complete</h2>
-        <p className="caption">The Archive recognizes you. More of the story is coming.</p>
-      </div>
-    );
+    // Past the last step (the end card): what the player learned.
+    screen = <RecapScreen recap={recap} bossPhases={bossPhases} onPlayAgain={newGame} />;
   } else if (step.type === "scene") {
     // TypeScript now knows `step` is a scene, so it has `panels`.
     screen = <StoryScreen key={step.id} scene={step} onDone={next} />;
@@ -206,9 +229,9 @@ function App() {
     <MotionConfig reducedMotion="user">
       {!started ? (
         // Before START: only the title screen, no page header.
-        <TitleScreen status={status} onStart={startGame} />
-      ) : step?.type === "scene" ? (
-        // Scenes fill the whole window, so they get no page header either.
+        <TitleScreen status={status} hasSave={hasSave} onContinue={continueGame} onNewGame={newGame} />
+      ) : step === undefined || step.type === "scene" ? (
+        // Scenes and the recap fill the whole window, so they get no page header either.
         screen
       ) : step?.type === "boss" ? (
         // The boss fight has its own header (the Warden and its health bar).

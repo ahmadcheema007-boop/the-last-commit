@@ -37,9 +37,12 @@ export async function checkChallenge(challenge: Challenge, playerCode: string): 
 
     // Python stopped with an error (not a time-out): explain it in plain English.
     // The setup lines came first, so Python's line numbers are that many too high.
+    // A syntax or indentation mistake doesn't depend on the test's values, so it
+    // gets no "When time = ..." in front.
     if (!run.ok && !run.timedOut) {
       const error = explainError(run.error ?? "", countSetupLines(challenge), fullCode);
-      return { passed: false, reason: whenPrefix(test) + error.message, run, error };
+      const prefix = error.beforeRun ? "" : whenPrefix(test);
+      return { passed: false, reason: prefix + error.message, run, error };
     }
 
     const problem = findProblem(challenge, test, run);

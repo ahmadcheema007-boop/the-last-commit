@@ -656,5 +656,19 @@
         }
       ]
     }
-  ]
+  ],
+  "recap": {
+    "title": "Abilities unlocked",
+    "abilities": [
+      {"name": "Variables", "text": "A name that holds a value. You rebuilt Noor’s record with name, age and loop_count."},
+      {"name": "Data types", "text": "Text goes in quotes, numbers don’t, and True and False answer yes-or-no questions."},
+      {"name": "if / else", "text": "Ask a yes-or-no question, then choose which code runs."},
+      {"name": "and", "text": "Both sides must be true. Midnight, and Noor awake."},
+      {"name": "while loops", "text": "Repeat while something is true. Always give the loop a way to stop."},
+      {"name": "for loops with range", "text": "Repeat a set number of times. range(1, 6) counts 1, 2, 3, 4, 5."},
+      {"name": "Off-by-one errors", "text": "range stops one before its end number. Now you know where the edge is."},
+      {"name": "break", "text": "Jump straight out of a loop the moment the job is done."}
+    ],
+    "nextEpisode": "Episode 2: The Memory Vault"
+  }
 }

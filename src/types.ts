@@ -122,6 +122,19 @@ export type VarInfo =
     encouragement: string[]; // Mara's lines when all Sparks are lost (used in turn)
   };
 
+  // One ability on the recap screen at the end of the episode.
+  export type RecapAbility = {
+    name: string; // e.g. "while loops"
+    text: string; // one or two short sentences
+  };
+
+  // The "What you learned" screen after the episode's end card.
+  export type Recap = {
+    title: string; // e.g. "Abilities unlocked"
+    abilities: RecapAbility[];
+    nextEpisode: string; // shown as "coming soon", e.g. "Episode 2: The Memory Vault"
+  };
+
   // The episode is one list of steps. Each step is a scene, a challenge or a boss fight. 
   // The "type" field tells them apart. 
   export type EpisodeStep = 

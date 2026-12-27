@@ -6,6 +6,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import Editor, { type OnMount } from "@monaco-editor/react";
 import { checkChallenge, type CheckResult } from "../engine/checker";
+import { getGameState, saveCode } from "../engine/gameState";
 import type { Challenge } from "../types";
 
 // The editor and Monaco itself, as Monaco hands them to onMount.
@@ -16,11 +17,14 @@ type CodeTerminalProps = {
   challenge: Challenge; // the starter code, the locked lines and the tests
   onChecked: (result: CheckResult | null) => void; // null when a new run starts
   disabled?: boolean; // true = the Run button can't be pressed
+  remember?: boolean; // true = save the code on every Run and bring it back next time
   children?: ReactNode;
 };
 
-function CodeTerminal({ challenge, onChecked, disabled = false, children }: CodeTerminalProps) {
-  const [code, setCode] = useState(challenge.starter);
+function CodeTerminal({ challenge, onChecked, disabled = false, remember = false, children }: CodeTerminalProps) {
+  // Start with the saved code if there is some, otherwise the starter code.
+  // (The function form means this only runs once, when the terminal appears.)
+  const [code, setCode] = useState(() => (remember && getGameState().code[challenge.id]) || challenge.starter);
   const [result, setResult] = useState<CheckResult | null>(null); // for the console
   const [running, setRunning] = useState(false);
 
@@ -48,6 +52,7 @@ function CodeTerminal({ challenge, onChecked, disabled = false, children }: Code
   async function handleRun() {
     setRunning(true);
     markLine(undefined);
+    if (remember) saveCode(challenge.id, code);
     onChecked(null); // clear the old verdict while the new run is going
     let checked: CheckResult;
     try {

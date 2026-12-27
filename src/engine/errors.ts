@@ -15,6 +15,7 @@ export type FriendlyError = {
   message: string; // plain English, for the player
   line?: number; // the line in the editor, when Python said which one
   realError: string; // Python's own error, without Pyodide's insides
+  beforeRun: boolean; // true for mistakes Python finds before running anything (syntax, indentation)
 };
 
 // Words that always exist in Python, for "did you mean...?" suggestions.
@@ -50,7 +51,10 @@ export function explainError(raw: string, setupLines: number, code: string): Fri
   const message = line
     ? `Line ${line}: ${explanation}`
     : explanation[0].toUpperCase() + explanation.slice(1); // no line: start with a capital
-  return { message, line, realError };
+  // Syntax and indentation mistakes are found while Python reads the code,
+  // before any of it runs, so they're the same whatever values a test uses.
+  const beforeRun = ["SyntaxError", "IndentationError", "TabError"].includes(type);
+  return { message, line, realError, beforeRun };
 }
 
 // The plain-English explanation for one kind of error.
@@ -119,7 +123,7 @@ function describe(
   }
 
   if (type === "ZeroDivisionError") {
-    return "this line divides by zero, which has no answer in maths or in Python. Check the number after the /.";
+    return "this line divides by zero, which has no answer in math or in Python. Check the number after the /.";
   }
 
   const article = /^[AEIOU]/.test(type) ? "an" : "a";

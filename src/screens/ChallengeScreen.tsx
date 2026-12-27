@@ -33,7 +33,7 @@ function ChallengeScreen({ challenge, helper, onNext }: ChallengeScreenProps) {
       </section>
 
       {/* Right column: the Archive terminal, with the verdict under the Run button */}
-      <CodeTerminal challenge={challenge} onChecked={setCheck}>
+      <CodeTerminal challenge={challenge} onChecked={setCheck} remember>
         {check &&
           (check.passed ? (
             <div className="verdict-row">
