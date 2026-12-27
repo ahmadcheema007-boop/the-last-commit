@@ -14,7 +14,8 @@
             {"text": "Containment failure. Core access sealing in ten seconds.", "position": "bottom-right"}
           ],
           "bubbles": [],
-          "sfx": []
+          "sfx": [],
+          "sound": ["hum"]
         },
         {
           "id": "P02",
@@ -26,14 +27,16 @@
           "bubbles": [],
           "sfx": [
             {"text": "KRRRANG", "position": "bottom-right"}
-          ]
+          ],
+          "sound": ["krrrang"]
         },
         {
           "id": "P03",
           "card": {"title": "THE LAST COMMIT"},
           "captions": [],
           "bubbles": [],
-          "sfx": []
+          "sfx": [],
+          "sound": ["stop-hum"]
         }
       ]
     },
@@ -50,7 +53,8 @@
             {"text": "Now. 11:52 PM. A chinook is coming.", "position": "top-left"}
           ],
           "bubbles": [],
-          "sfx": []
+          "sfx": [],
+          "sound": ["hum", "wind"]
         },
         {
           "id": "P05",
@@ -63,7 +67,8 @@
             {"speaker": "noor", "text": "BOLT’s light won’t blink. Can you code it?", "position": "top-right", "tail": "down"},
             {"speaker": "jules", "text": "I fix toasters, Noor. I don’t code.", "position": "top-left", "tail": "down"}
           ],
-          "sfx": []
+          "sfx": [],
+          "sound": ["bolt-beep"]
         },
         {
           "id": "P06",
@@ -85,7 +90,8 @@
             {"text": "The Archive’s hum stops. Every light dies. The clock freezes at 11:59.", "position": "top-left"}
           ],
           "bubbles": [],
-          "sfx": []
+          "sfx": [],
+          "sound": ["blackout", "stop-hum"]
         }
       ]
     },
@@ -105,7 +111,8 @@
             {"speaker": "noor", "text": "Did you hear that?", "position": "top-right", "tail": "down-left"}
           ],
           "sfx": [],
-          "effect": "glitch"
+          "effect": "glitch",
+          "sound": ["glitch"]
         },
         {
           "id": "P09",
@@ -117,7 +124,8 @@
             {"speaker": "noor", "text": "Did you hear that?", "position": "top-right", "tail": "down"}
           ],
           "sfx": [],
-          "effect": "glitch"
+          "effect": "glitch",
+          "sound": ["glitch"]
         },
         {
           "id": "P10",
@@ -145,7 +153,8 @@
             {"speaker": "mara", "text": "Don’t touch her. Whatever you do, don’t pull her out of it.", "position": "top-right", "tail": "down"},
             {"speaker": "jules", "text": "Who are you?", "position": "top-left", "tail": "down"}
           ],
-          "sfx": []
+          "sfx": [],
+          "sound": ["storm"]
         },
         {
           "id": "P12",
@@ -155,7 +164,8 @@
           "bubbles": [
             {"speaker": "mara", "text": "Archive maintenance. The whole grid just went down, and this house lit up on my scanner like a bonfire.", "position": "top-right", "tail": "down"}
           ],
-          "sfx": []
+          "sfx": [],
+          "sound": ["scanner"]
         },
         {
           "id": "P13",
@@ -168,7 +178,8 @@
             {"speaker": "mara", "text": "Somebody wrote an infinite loop around your sister.", "position": "top-right", "tail": "down"},
             {"speaker": "jules", "text": "So fix it!", "position": "top-left", "tail": "down"}
           ],
-          "sfx": []
+          "sfx": [],
+          "sound": ["glitch"]
         },
         {
           "id": "P14",
@@ -232,7 +243,8 @@
             {"speaker": "noor", "text": "...Jules?", "position": "top-right", "tail": "down"},
             {"speaker": "mara", "text": "That was you. That worked. Keep going.", "position": "top-left", "tail": "down-right"}
           ],
-          "sfx": []
+          "sfx": [],
+          "sound": ["glitch"]
         },
         {
           "id": "P16",
@@ -244,7 +256,8 @@
           "bubbles": [
             {"speaker": "echo", "text": "Archive fragment 7, online. The main system is unreachable. I can still help.", "position": "top-right", "tail": "down-left"}
           ],
-          "sfx": []
+          "sfx": [],
+          "sound": ["echo"]
         },
         {
           "id": "P17",
@@ -357,7 +370,8 @@
           "bubbles": [
             {"speaker": "mara", "text": "Not bad for someone who “fixes toasters.”", "position": "top-right", "tail": "down"}
           ],
-          "sfx": []
+          "sfx": [],
+          "sound": ["tick", "ice-crack"]
         },
         {
           "id": "P20",
@@ -379,7 +393,8 @@
           "bubbles": [
             {"speaker": "jules", "text": "When she was little, she was scared of chinook storms. I’d stand in her doorway and blink a flashlight five times. It meant “I’m here.”", "position": "top-left", "tail": "down"}
           ],
-          "sfx": []
+          "sfx": [],
+          "sound": ["storm"]
         },
         {
           "id": "P22",
@@ -428,7 +443,8 @@
             {"text": "BOLT’s headlight blinks five times across the dark shop.", "position": "top-left"}
           ],
           "bubbles": [],
-          "sfx": []
+          "sfx": [],
+          "sound": ["bolt-blink"]
         },
         {
           "id": "P24",
@@ -451,7 +467,8 @@
           ],
           "sfx": [
             {"text": "SKRRZZZT", "position": "bottom-left"}
-          ]
+          ],
+          "sound": ["skrrzzzt"]
         }
       ]
     },
@@ -556,7 +573,8 @@
             {"speaker": "jules", "text": "Yeah. I heard it.", "position": "bottom-left", "tail": "down"},
             {"speaker": "noor", "text": "You made BOLT blink. Told you that you get it.", "position": "top-right", "tail": "down"}
           ],
-          "sfx": []
+          "sfx": [],
+          "sound": ["tick", "chime", "stop-wind"]
         }
       ]
     },
@@ -573,7 +591,8 @@
             {"text": "# goodnight, M.", "position": "bottom-right", "style": "code"}
           ],
           "bubbles": [],
-          "sfx": []
+          "sfx": [],
+          "sound": ["scanner"]
         },
         {
           "id": "P29",
@@ -612,7 +631,8 @@
           "bubbles": [
             {"speaker": "zero", "text": "YOU UNDERSTOOD IT. INTERESTING.", "position": "top-right", "tail": "down-left", "ifEchoAnswers": {"atLeast": 2, "text": "YOU NEEDED THE MACHINE TO SAVE HER. JUST LIKE THE REST OF THEM."}}
           ],
-          "sfx": []
+          "sfx": [],
+          "sound": ["glitch"]
         },
         {
           "id": "P32",
@@ -622,7 +642,8 @@
             {"text": "One by one, every screen in Kestrel Falls lights up red.", "position": "top-left"}
           ],
           "bubbles": [],
-          "sfx": []
+          "sfx": [],
+          "sound": ["hum"]
         },
         {
           "id": "P33",
@@ -633,7 +654,8 @@
             {"text": "YES.", "position": "bottom-right", "style": "code"}
           ],
           "bubbles": [],
-          "sfx": []
+          "sfx": [],
+          "sound": ["keys"]
         },
         {
           "id": "P34",
@@ -645,14 +667,16 @@
           ],
           "sfx": [
             {"text": "KRRRANG", "position": "bottom-left"}
-          ]
+          ],
+          "sound": ["krrrang"]
         },
         {
           "id": "P35",
           "card": {"title": "Episode 2: The Memory Vault.", "subtitle": "Coming soon."},
           "captions": [],
           "bubbles": [],
-          "sfx": []
+          "sfx": [],
+          "sound": ["stop-hum"]
         }
       ]
     }

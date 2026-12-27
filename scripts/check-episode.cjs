@@ -26,6 +26,14 @@ const CAPTION_STYLES = ["code"];
 const TAILS = ["down-left", "down", "down-right"];
 const SPEAKERS = ["jules", "noor", "mara", "echo", "zero", "warden"];
 const EFFECTS = ["glitch", "shake", "flash"];
+// The same sound names as src/engine/sounds.ts: one-shots, then loops.
+const ONE_SHOT_SOUNDS = [
+  "keys", "tick", "chime", "glitch", "krrrang", "skrrzzzt", "compile", "critical",
+  "break", "spark-lost", "bolt-beep", "bolt-blink", "scanner", "ice-crack",
+  "access-granted", "echo", "blackout", "storm",
+];
+const LOOP_SOUNDS = ["hum", "wind"];
+const SOUND_CUES = [...ONE_SHOT_SOUNDS, ...LOOP_SOUNDS, ...LOOP_SOUNDS.map((loop) => `stop-${loop}`)];
 
 const MAX_CAPTION_WORDS = 24; // captions must be under 25 words
 
@@ -33,6 +41,9 @@ const problems = [];
 const seenIds = new Set();
 const seenPanelIds = new Set();
 const missingImages = new Set();
+// The loops running at this point of the episode. Loops carry on across scenes,
+// so starting one that's already on, or stopping one that's off, is a mistake.
+const loopsOn = new Set();
 
 // A boss fight: its portrait must exist, and every phase must be a complete
 // challenge with a unique id.
@@ -96,6 +107,26 @@ for (const step of data.steps) {
     }
     if (panel.effect !== undefined) checkWord(panel.effect, EFFECTS, "effect", where);
 
+    // Sounds: an optional list of known names. Loops must be started before
+    // they're stopped.
+    if (panel.sound !== undefined) {
+      if (!Array.isArray(panel.sound)) {
+        problems.push(`${where}: sound must be a list, e.g. ["krrrang"]`);
+      } else {
+        for (const cue of panel.sound) {
+          checkWord(cue, SOUND_CUES, "sound", where);
+          if (LOOP_SOUNDS.includes(cue)) {
+            if (loopsOn.has(cue)) problems.push(`${where}: "${cue}" is already running`);
+            loopsOn.add(cue);
+          } else if (typeof cue === "string" && cue.startsWith("stop-") && SOUND_CUES.includes(cue)) {
+            const loop = cue.slice("stop-".length);
+            if (!loopsOn.has(loop)) problems.push(`${where}: "${cue}", but "${loop}" isn't running`);
+            loopsOn.delete(loop);
+          }
+        }
+      }
+    }
+
     // The words on top. All three lists must be there, even if empty.
     for (const field of ["captions", "bubbles", "sfx"]) {
       if (!Array.isArray(panel[field])) {
@@ -158,6 +189,7 @@ const order = data.steps.map((s) => {
 });
 console.log(order.join(" -> "));
 console.log(`Panel images still to add: ${missingImages.size}`);
+if (loopsOn.size > 0) console.log(`Loops still running at the end: ${[...loopsOn].join(", ")}`);
 
 if (problems.length > 0) {
   console.error(`\n${problems.length} problem(s):\n` + problems.join("\n"));

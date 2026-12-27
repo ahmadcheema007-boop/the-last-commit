@@ -6,14 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import Panel from "../components/Panel";
 import { panelImagePath } from "../engine/panelImage";
+import { loopsAfter, playLoops, playPanelSounds, type LoopName } from "../engine/sounds";
 import type { Scene } from "../types";
 
 type StoryScreenProps = {
   scene: Scene;
+  // The looping sounds already running when the scene starts. Leave it out
+  // (the boss's title card does) to leave the loops alone.
+  loopsAtStart?: LoopName[];
   onDone: () => void;
 };
 
-function StoryScreen({ scene, onDone }: StoryScreenProps) {
+function StoryScreen({ scene, loopsAtStart, onDone }: StoryScreenProps) {
   const [index, setIndex] = useState(0); // which panel is on screen
   const [direction, setDirection] = useState<1 | -1>(1); // 1 = forwards, -1 = back
   const screenRef = useRef<HTMLDivElement>(null);
@@ -54,6 +58,14 @@ function StoryScreen({ scene, onDone }: StoryScreenProps) {
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   });
+
+  // When the panel changes: play its sounds, and set the loops to what they
+  // should be at this panel. They're worked out from the scene's first panel up
+  // to this one, so going Back undoes a "stop-hum" too.
+  useEffect(() => {
+    if (loopsAtStart) playLoops(loopsAfter(loopsAtStart, scene.panels.slice(0, index + 1)));
+    playPanelSounds(scene.panels[index].sound);
+  }, [index, scene, loopsAtStart]);
 
   // When the panel changes: go back to the top (phones can scroll), and load the
   // next image early so it's ready before it slides in.

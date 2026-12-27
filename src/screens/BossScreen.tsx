@@ -18,6 +18,7 @@ import HintPanel, { type Helper } from "../components/HintPanel";
 import SpeechBubble from "../components/SpeechBubble";
 import type { CheckResult } from "../engine/checker";
 import { EMPTY_BOSS_STATS, getGameState, updateBossStats } from "../engine/gameState";
+import { playSound, type SoundName } from "../engine/sounds";
 import type { Boss, Scene } from "../types";
 import StoryScreen from "./StoryScreen";
 
@@ -66,6 +67,12 @@ function WallClock() {
     return () => clearInterval(timer); // stop counting when the fight ends
   }, []);
 
+  // A tick for every second that passes. At 11:59:59 the number stops
+  // changing, so this stops running and the ticking stops too.
+  useEffect(() => {
+    if (seconds > 0) playSound("tick");
+  }, [seconds]);
+
   const stuck = seconds === 59;
   return (
     <div className={`wall-clock${stuck ? " stuck" : ""}`} aria-label={`Time: 11:59 and ${seconds} seconds`}>
@@ -96,6 +103,16 @@ const SFX_WORDS: Partial<Record<EffectKind, string>> = {
   hit: "COMPILE!",
   critical: "CRITICAL!",
   break: "BREAK!",
+};
+
+// The sounds each moment plays. A strike (wrong code, or code that never ends)
+// is the Warden's glitch plus the Spark being lost.
+const EFFECT_SOUNDS: Record<EffectKind, SoundName[]> = {
+  hit: ["compile"],
+  critical: ["critical"],
+  break: ["break"],
+  strike: ["glitch", "spark-lost"],
+  timeout: ["glitch", "spark-lost"],
 };
 
 // Full-screen layer for the big moments: the sound-effect word, the flashes,
@@ -184,6 +201,7 @@ function BossScreen({ boss, helper, onDone }: BossScreenProps) {
   }
 
   function play(kind: EffectKind) {
+    EFFECT_SOUNDS[kind].forEach((name) => playSound(name));
     effectCount.current += 1;
     setEffect({ kind, n: effectCount.current });
   }
@@ -200,6 +218,7 @@ function BossScreen({ boss, helper, onDone }: BossScreenProps) {
           bubbles: [],
           sfx: [{ text: boss.introSfx, position: "bottom-right" }],
           effect: "glitch",
+          sound: ["skrrzzzt"],
         },
       ],
     };

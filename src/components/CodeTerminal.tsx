@@ -7,6 +7,7 @@ import { useRef, useState, type ReactNode } from "react";
 import Editor, { type OnMount } from "@monaco-editor/react";
 import { checkChallenge, type CheckResult } from "../engine/checker";
 import { getGameState, saveCode } from "../engine/gameState";
+import { playSound } from "../engine/sounds";
 import type { Challenge } from "../types";
 
 // The editor and Monaco itself, as Monaco hands them to onMount.
@@ -50,6 +51,7 @@ function CodeTerminal({ challenge, onChecked, disabled = false, remember = false
   }
 
   async function handleRun() {
+    playSound("keys");
     setRunning(true);
     markLine(undefined);
     if (remember) saveCode(challenge.id, code);

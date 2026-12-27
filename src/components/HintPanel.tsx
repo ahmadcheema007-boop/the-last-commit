@@ -8,6 +8,7 @@
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { recordEchoAnswer } from "../engine/gameState";
+import { playSound } from "../engine/sounds";
 import SpeechBubble from "./SpeechBubble";
 
 export type Helper = "echo" | "mara";
@@ -90,7 +91,10 @@ function HintPanel({ helper, hints, challengeId, glance }: HintPanelProps) {
     <div className="hint-panel">
       <button
         className="hint-button echo-button"
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (!open) playSound("echo"); // only when opening, not closing
+          setOpen(!open);
+        }}
         aria-expanded={open}
       >
         <span className="echo-ring" aria-hidden="true" />

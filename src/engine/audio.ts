@@ -16,7 +16,8 @@
 //
 // How to use it:
 //   unlockAudio()            call from a click (START / CONTINUE): turns sound on
-//   playSfx(recipe)          play a one-shot sound effect
+//   playSfx(recipe, delay)   play a one-shot sound effect, now or `delay` seconds from now
+//   setLoops(loops)          keep exactly these looping sounds running (wind, hum...)
 //   playMusic(track)         switch music with a crossfade (null = silence)
 //   setMuted / setMusicVolume / setEffectsVolume    change the settings
 //   useSoundSettings()       the settings inside a React component
@@ -35,6 +36,10 @@ export type MusicTrack = {
   id: string;
   start: (ctx: AudioContext, out: AudioNode) => () => void;
 };
+
+// A looping sound effect (the Archive hum, the wind) works the same way, and
+// can say how many seconds it takes to fade in and out (2 if left out).
+export type Loop = MusicTrack & { fadeIn?: number; fadeOut?: number };
 
 // The player's sound settings. Volumes go from 0 (silent) to 1 (full).
 export type SoundSettings = {
@@ -126,6 +131,12 @@ type PlayingTrack = { id: string; fade: GainNode; stop: () => void };
 let playing: PlayingTrack | null = null;
 let wantedTrack: MusicTrack | null = null;
 
+// The looping sound effects running now, by id, and the last list asked for.
+// `stopTimer` is set while a loop is fading out on its way to stopping.
+type RunningLoop = { fade: GainNode; stop: () => void; fadeOut: number; stopTimer?: number };
+const runningLoops = new Map<string, RunningLoop>();
+let wantedLoops: Loop[] = [];
+
 // Our ears hear loudness on a curve, not a straight line: half the slider
 // should sound half as loud, which takes much less than half the signal.
 // Squaring the slider value is a simple, good-enough version of that curve.
@@ -137,6 +148,15 @@ function loudness(slider: number): number {
 // to a new volume makes an audible click.
 function glide(param: AudioParam, value: number, ctx: AudioContext): void {
   param.setTargetAtTime(value, ctx.currentTime, 0.03);
+}
+
+// Fades a volume from wherever it is now to `value`, in a straight line over
+// `seconds`. Used for the music crossfades and the loops fading in and out.
+function fadeTo(param: AudioParam, value: number, seconds: number, ctx: AudioContext): void {
+  const now = ctx.currentTime;
+  param.cancelScheduledValues(now); // forget any fade still in progress
+  param.setValueAtTime(param.value, now);
+  param.linearRampToValueAtTime(value, now + seconds);
 }
 
 // Sends the current settings to the buses (does nothing before unlock).
@@ -178,21 +198,67 @@ export function unlockAudio(): void {
   // Some browsers create the context paused even inside a click.
   if (ctx.state !== "running") void ctx.resume();
 
-  // Music asked for before the click starts now.
+  // Music and loops asked for before the click start now.
   if (wantedTrack) {
     const track = wantedTrack;
     wantedTrack = null;
     playMusic(track);
   }
+  setLoops(wantedLoops);
 }
 
 // ---------- Sound effects ----------
 
-// Plays a one-shot sound effect now. Before unlock, or while muted, it's skipped
-// (a muted sound would be silent anyway, so there's no point building it).
-export function playSfx(recipe: SoundRecipe): void {
+// Plays a one-shot sound effect, `delay` seconds from now. Before unlock, or
+// while muted, it's skipped (a muted sound would be silent anyway, so there's
+// no point building it).
+export function playSfx(recipe: SoundRecipe, delay = 0): void {
   if (!graph || settings.muted) return;
-  recipe(graph.ctx, graph.effectsBus, graph.ctx.currentTime);
+  recipe(graph.ctx, graph.effectsBus, graph.ctx.currentTime + delay);
+}
+
+// ---------- Looping sound effects ----------
+
+// Keeps exactly these loops running: a loop that's already on carries on
+// without restarting, a new one fades in, and one left out of the list fades
+// out and stops. setLoops([]) fades them all out. Loops keep running while
+// muted (the master switch silences them), so unmuting brings the wind back.
+export function setLoops(loops: Loop[]): void {
+  wantedLoops = loops;
+  if (!graph) return; // started by unlockAudio()
+  const { ctx, effectsBus } = graph;
+  const wanted = new Set(loops.map((loop) => loop.id));
+
+  // Fade out every running loop that isn't wanted any more, then stop it.
+  for (const [id, running] of runningLoops) {
+    if (wanted.has(id) || running.stopTimer !== undefined) continue;
+    const seconds = running.fadeOut;
+    fadeTo(running.fade.gain, 0, seconds, ctx);
+    running.stopTimer = window.setTimeout(() => {
+      running.stop();
+      running.fade.disconnect();
+      runningLoops.delete(id);
+    }, seconds * 1000 + 100);
+  }
+
+  for (const loop of loops) {
+    const fadeIn = loop.fadeIn ?? 2;
+    const running = runningLoops.get(loop.id);
+    if (running) {
+      // Wanted again while fading out (e.g. between two scenes): bring it back.
+      if (running.stopTimer !== undefined) {
+        clearTimeout(running.stopTimer);
+        running.stopTimer = undefined;
+        fadeTo(running.fade.gain, 1, fadeIn, ctx);
+      }
+      continue;
+    }
+    const fade = ctx.createGain();
+    fade.gain.value = 0;
+    fadeTo(fade.gain, 1, fadeIn, ctx);
+    fade.connect(effectsBus);
+    runningLoops.set(loop.id, { fade, stop: loop.start(ctx, fade), fadeOut: loop.fadeOut ?? 2 });
+  }
 }
 
 // ---------- Music ----------
@@ -207,14 +273,11 @@ export function playMusic(track: MusicTrack | null, fadeSeconds = 2): void {
   }
   if ((playing?.id ?? null) === (track?.id ?? null)) return;
   const { ctx, musicBus } = graph;
-  const now = ctx.currentTime;
 
   // Fade the old track out, then stop it and unplug its nodes.
   if (playing) {
     const old = playing;
-    old.fade.gain.cancelScheduledValues(now);
-    old.fade.gain.setValueAtTime(old.fade.gain.value, now);
-    old.fade.gain.linearRampToValueAtTime(0, now + fadeSeconds);
+    fadeTo(old.fade.gain, 0, fadeSeconds, ctx);
     setTimeout(() => {
       old.stop();
       old.fade.disconnect();
@@ -225,8 +288,8 @@ export function playMusic(track: MusicTrack | null, fadeSeconds = 2): void {
   // Start the new track silent and fade it in.
   if (track) {
     const fade = ctx.createGain();
-    fade.gain.setValueAtTime(0, now);
-    fade.gain.linearRampToValueAtTime(1, now + fadeSeconds);
+    fade.gain.value = 0;
+    fadeTo(fade.gain, 1, fadeSeconds, ctx);
     fade.connect(musicBus);
     playing = { id: track.id, fade, stop: track.start(ctx, fade) };
   }

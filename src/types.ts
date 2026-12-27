@@ -1,5 +1,6 @@
 // src/types.ts
 // Shared shapes for challenge data and engine results.
+import type { SoundCue } from "./engine/sounds";
 
 // A variable the checker expects to find after the player's code runs.
 // `type` is the Python type name, e.g. "str", "int", "bool".
@@ -91,6 +92,10 @@ export type VarInfo =
     bubbles: PanelBubble[];
     sfx: PanelSfx[];
     effect?: PanelEffect; // a special effect to play
+    // Sounds, when the panel appears: one-shots (e.g. "krrrang") play in list
+    // order, 0.4s apart; "hum" or "wind" starts that loop and "stop-hum" or
+    // "stop-wind" stops it. Loops keep going, across scenes too, until stopped.
+    sound?: SoundCue[];
   };
 
   // One scene: a heading and a list of panels played in order. 

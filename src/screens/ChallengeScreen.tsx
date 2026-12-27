@@ -4,6 +4,7 @@ import { useState } from "react";
 import CodeTerminal from "../components/CodeTerminal";
 import HintPanel, { type Helper } from "../components/HintPanel";
 import type { CheckResult } from "../engine/checker";
+import { playSound } from "../engine/sounds";
 import type { Challenge } from "../types";
 
 type ChallengeScreenProps = {
@@ -15,6 +16,14 @@ type ChallengeScreenProps = {
 function ChallengeScreen({ challenge, helper, onNext }: ChallengeScreenProps) {
   // The latest check, for the verdict. The terminal reports it after every run.
   const [check, setCheck] = useState<CheckResult | null>(null);
+
+  // A result came back: the ACCESS GRANTED stamp gets its sound, and code that
+  // never ended (stopped by the 2-second timeout) glitches.
+  function handleChecked(result: CheckResult | null) {
+    setCheck(result);
+    if (result?.passed) playSound("access-granted");
+    else if (result?.run?.timedOut) playSound("glitch");
+  }
 
   return (
     <div className="challenge-grid">
@@ -33,7 +42,7 @@ function ChallengeScreen({ challenge, helper, onNext }: ChallengeScreenProps) {
       </section>
 
       {/* Right column: the Archive terminal, with the verdict under the Run button */}
-      <CodeTerminal challenge={challenge} onChecked={setCheck} remember>
+      <CodeTerminal challenge={challenge} onChecked={handleChecked} remember>
         {check &&
           (check.passed ? (
             <div className="verdict-row">
