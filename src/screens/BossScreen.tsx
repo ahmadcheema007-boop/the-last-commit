@@ -5,7 +5,7 @@
 //
 // The rules:
 // - Correct code is a hit: one health segment breaks, then the next phase starts.
-//   Passing on the FIRST run of a phase is a clean hit: a bigger CRITICAL! effect
+//   Passing on the FIRST run of a phase, without ECHO's Answer, is a clean hit: a bigger CRITICAL! effect
 //   (still exactly one segment, so no phase is ever skipped).
 // - Wrong code: the boss strikes and Jules loses a Spark.
 // - Losing all Sparks restarts only the current phase, with a hint from Mara.
@@ -14,9 +14,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import CodeTerminal from "../components/CodeTerminal";
+import HintPanel, { type Helper } from "../components/HintPanel";
 import SpeechBubble from "../components/SpeechBubble";
 import type { CheckResult } from "../engine/checker";
-import { EMPTY_BOSS_STATS, updateBossStats } from "../engine/gameState";
+import { EMPTY_BOSS_STATS, getGameState, updateBossStats } from "../engine/gameState";
 import type { Boss, Scene } from "../types";
 import StoryScreen from "./StoryScreen";
 
@@ -129,13 +130,14 @@ function EffectLayer({ effect }: { effect: Effect }) {
 
 type BossScreenProps = {
   boss: Boss;
+  helper: Helper; // who gives hints: ECHO, or Mara before ECHO wakes up
   onDone: () => void; // called when the player continues after the boss breaks
 };
 
 // What Mara is saying at the top of the left panel, if anything.
 type MaraNote = { text: string; hint?: string };
 
-function BossScreen({ boss, onDone }: BossScreenProps) {
+function BossScreen({ boss, helper, onDone }: BossScreenProps) {
   const [stage, setStage] = useState<"intro" | "battle">("intro");
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [check, setCheck] = useState<CheckResult | null>(null);
@@ -218,7 +220,9 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
     setRuns(runsNow);
 
     if (result.passed) {
-      landHit(runsNow === 1);
+      // Clean = first run, without opening ECHO's Answer for this phase.
+      const usedAnswer = getGameState().echoAnswers.includes(phase.id);
+      landHit(runsNow === 1 && !usedAnswer);
     } else {
       takeStrike(result.run?.timedOut === true);
     }
@@ -333,6 +337,8 @@ function BossScreen({ boss, onDone }: BossScreenProps) {
             <p className="caption">{phase.goal}</p>
             <h3 className="lesson-heading">Lesson recap</h3>
             <p className="lesson">{phase.lesson}</p>
+            {/* key: each phase starts with ECHO closed and no tiers open. */}
+            <HintPanel key={phase.id} helper={helper} hints={phase.hints} challengeId={phase.id} />
           </section>
 
           {/* key: a new phase, or a restart, gets a fresh terminal with the starter code. */}

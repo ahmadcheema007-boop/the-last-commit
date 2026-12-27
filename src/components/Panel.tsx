@@ -5,6 +5,7 @@
 //   3. the effect: glitch, shake or flash (see comic.css)
 import { useState, type ReactNode } from "react";
 import { motion } from "motion/react";
+import { useGameState } from "../engine/gameState";
 import { panelImagePath } from "../engine/panelImage";
 import type { PanelCard, Position, StoryPanel } from "../types";
 import Caption from "./Caption";
@@ -65,15 +66,23 @@ function TextCard({ card }: { card: PanelCard }) {
 type PlacedItem = { position: Position; content: ReactNode };
 
 // Everything on the panel as one list, in reading order.
-function listWords(panel: StoryPanel): PlacedItem[] {
+// echoAnswers: how many ECHO Answers the player opened, for bubbles whose words
+// depend on it (ZERO's message at the end).
+function listWords(panel: StoryPanel, echoAnswers: number): PlacedItem[] {
   return [
     ...panel.captions.map(({ text, position, style }) => ({
       position,
       content: <Caption text={text} style={style} />,
     })),
-    ...panel.bubbles.map(({ speaker, text, position, tail }) => ({
+    ...panel.bubbles.map(({ speaker, text, position, tail, ifEchoAnswers }) => ({
       position,
-      content: <SpeechBubble speaker={speaker} text={text} tail={tail} />,
+      content: (
+        <SpeechBubble
+          speaker={speaker}
+          text={ifEchoAnswers && echoAnswers >= ifEchoAnswers.atLeast ? ifEchoAnswers.text : text}
+          tail={tail}
+        />
+      ),
     })),
     ...panel.sfx.map(({ text, position }) => ({ position, content: <Sfx text={text} /> })),
   ];
@@ -136,7 +145,8 @@ type PanelProps = {
 };
 
 function Panel({ panel, direction }: PanelProps) {
-  const words = listWords(panel);
+  const echoAnswers = useGameState().echoAnswers.length;
+  const words = listWords(panel, echoAnswers);
 
   // The effect becomes a CSS class (see comic.css).
   const effectClass = panel.effect ? ` effect-${panel.effect}` : "";

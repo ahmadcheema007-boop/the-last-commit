@@ -218,6 +218,7 @@
     {
       "type": "scene",
       "id": "scene-4",
+      "unlocksEcho": true,
       "heading": "INT. ARCAND REPAIR SHOP. CONTINUOUS.",
       "panels": [
         {
@@ -407,6 +408,7 @@
         }
       ],
       "mustContain": "for",
+      "echoGlance": "Mara glances at the tablet.",
       "mustContainMessage": "Sure, for five. What about five thousand? Use a loop.",
       "hints": [
         "Which loop runs a set number of times?",
@@ -608,7 +610,7 @@
             {"text": "Every light in the shop flickers red. ECHO’s voice is gone.", "position": "top-left"}
           ],
           "bubbles": [
-            {"speaker": "zero", "text": "YOU UNDERSTOOD IT. INTERESTING.", "position": "top-right", "tail": "down-left"}
+            {"speaker": "zero", "text": "YOU UNDERSTOOD IT. INTERESTING.", "position": "top-right", "tail": "down-left", "ifEchoAnswers": {"atLeast": 2, "text": "YOU NEEDED THE MACHINE TO SAVE HER. JUST LIKE THE REST OF THEM."}}
           ],
           "sfx": []
         },

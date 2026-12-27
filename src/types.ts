@@ -29,6 +29,7 @@ export type Challenge = {
   mustContain?: string;
   mustContainMessage?: string;
   timeoutMessage?: string;
+  echoGlance?: string; // shown whenever the player opens ECHO, e.g. "Mara glances at the tablet."
 };
 
 // What the engine reports about one variable after a run.
@@ -65,7 +66,14 @@ export type VarInfo =
     position: Position;
     style?: CaptionStyle; // leave out for a normal yellow caption
   };
-  export type PanelBubble = { speaker: CharacterId; text: string; position: Position; tail: Tail };
+  export type PanelBubble = {
+    speaker: CharacterId;
+    text: string;
+    position: Position;
+    tail: Tail;
+    // Different words if the player opened ECHO's Answer at least `atLeast` times.
+    ifEchoAnswers?: { atLeast: number; text: string };
+  };
   export type PanelSfx = { text: string; position: Position };
 
   // A text card: big words instead of an illustration.
@@ -89,6 +97,7 @@ export type VarInfo =
   export type Scene = {
     id: string;
     heading?: string; // e.g. "INT. ARCAND REPAIR SHOP. NIGHT. 2089."
+    unlocksEcho?: boolean; // true: ECHO helps in every challenge after this scene
     panels: StoryPanel[];
 
   };

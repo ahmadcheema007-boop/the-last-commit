@@ -2,7 +2,9 @@
 // Plays Episode 1: a list of steps (scenes and challenges) in order.
 import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
+import { updateGameState } from "./engine/gameState";
 import { whenReady } from "./engine/runner";
+import type { Helper } from "./components/HintPanel";
 import BossScreen from "./screens/BossScreen";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import StoryScreen from "./screens/StoryScreen";
@@ -37,7 +39,11 @@ import "./styles/comic.css";
 //    must be exact words are loosened to `string`. Everything else (ids, text,
 //    tests, hints...) is checked by `npm run build`.
 type LooseCaption = Omit<PanelCaption, "position" | "style"> & { position: string; style?: string };
-type LooseBubble = { [Field in keyof PanelBubble]: string }; // all four fields are text
+type LooseBubble = Omit<PanelBubble, "speaker" | "position" | "tail"> & {
+  speaker: string;
+  position: string;
+  tail: string;
+};
 type LooseSfx = Omit<PanelSfx, "position"> & { position: string };
 type LoosePanel = Omit<StoryPanel, "captions" | "bubbles" | "sfx" | "effect"> & {
   captions: LooseCaption[];
@@ -67,6 +73,12 @@ noUnknownFields<Exclude<KeysOf<JsonStep>, KeysOf<EpisodeStep>>>();
 noUnknownFields<Exclude<KeysOf<JsonPanel>, keyof StoryPanel>>();
 noUnknownFields<Exclude<KeysOf<JsonPanel["captions"][number]>, keyof PanelCaption>>();
 noUnknownFields<Exclude<KeysOf<JsonPanel["bubbles"][number]>, keyof PanelBubble>>();
+noUnknownFields<
+  Exclude<
+    KeysOf<NonNullable<Extract<JsonPanel["bubbles"][number], { ifEchoAnswers: object }>["ifEchoAnswers"]>>,
+    keyof NonNullable<PanelBubble["ifEchoAnswers"]>
+  >
+>();
 noUnknownFields<Exclude<KeysOf<JsonPanel["sfx"][number]>, keyof PanelSfx>>();
 noUnknownFields<Exclude<KeysOf<Extract<JsonPanel, { card: object }>["card"]>, keyof PanelCard>>();
 noUnknownFields<Exclude<KeysOf<JsonPhase>, keyof BossPhase>>();
@@ -127,6 +139,13 @@ for (const step of looseSteps) {
 // Every exact word has now been checked, so this cast is safe.
 const steps = looseSteps as EpisodeStep[];
 
+// ECHO helps in every step after the scene where it wakes up (scene 4).
+// Before that (and if no scene unlocks it), Mara gives the hints.
+const echoWakes = steps.findIndex((step) => step.type === "scene" && step.unlocksEcho);
+function helperFor(stepIndex: number): Helper {
+  return echoWakes !== -1 && stepIndex > echoWakes ? "echo" : "mara";
+}
+
 // Only the challenge steps, for the "Challenge X of 4" label.
 const challengeSteps = steps.filter((step) => step.type === "challenge");
 
@@ -145,7 +164,12 @@ function App() {
 
   // useCallback keeps this the same function between renders, so TitleScreen's
   // key listener isn't removed and re-added every time the status line changes.
-  const startGame = useCallback(() => setStarted(true), []);
+  // START begins a new playthrough, so ECHO's Answer count starts again at 0.
+  // (Session 5 Part 3 adds CONTINUE, which will keep it.)
+  const startGame = useCallback(() => {
+    updateGameState((old) => ({ ...old, echoAnswers: [] }));
+    setStarted(true);
+  }, []);
   const step: EpisodeStep | undefined = steps[index];
 
   // Pick the screen for the current step.
@@ -162,7 +186,7 @@ function App() {
     // TypeScript now knows `step` is a scene, so it has `panels`.
     screen = <StoryScreen key={step.id} scene={step} onDone={next} />;
   } else if (step.type === "boss") {
-    screen = <BossScreen key={step.id} boss={step} onDone={next} />;
+    screen = <BossScreen key={step.id} boss={step} helper={helperFor(index)} onDone={next} />;
   } else {
     // The only other option is a challenge, so `step` has `tests`, `hints`, etc.
     const number = challengeSteps.indexOf(step) + 1;
@@ -171,7 +195,7 @@ function App() {
         <p className="challenge-count">
           Challenge {number} of {challengeSteps.length}
         </p>
-        <ChallengeScreen key={step.id} challenge={step} onNext={next} />
+        <ChallengeScreen key={step.id} challenge={step} helper={helperFor(index)} onNext={next} />
       </>
     );
   }

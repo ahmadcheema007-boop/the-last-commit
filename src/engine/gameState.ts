@@ -19,8 +19,9 @@ export type BossStats = {
 };
 
 export type GameState = {
-  version: 1; // bump this if the shape changes, so old saves are ignored
+  version: 2; // bump this if the shape changes, so old saves are ignored
   bosses: Record<string, BossStats>; // by boss id, e.g. "boss-fight"
+  echoAnswers: string[]; // ids of challenges/phases where ECHO's Answer was opened
 };
 
 export const EMPTY_BOSS_STATS: BossStats = {
@@ -31,14 +32,16 @@ export const EMPTY_BOSS_STATS: BossStats = {
 };
 
 const STORAGE_KEY = "the-last-commit:game-state";
-const EMPTY_STATE: GameState = { version: 1, bosses: {} };
+const EMPTY_STATE: GameState = { version: 2, bosses: {}, echoAnswers: [] };
 
 // Reads the saved state. Anything missing, broken or from an older version
 // starts fresh instead of crashing the game.
 function load(): GameState {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-    if (saved?.version === 1 && typeof saved.bosses === "object") return saved;
+    if (saved?.version === 2 && typeof saved.bosses === "object" && Array.isArray(saved.echoAnswers)) {
+      return saved;
+    }
   } catch {
     // Not valid JSON, or localStorage is blocked (some private windows): start fresh.
   }
@@ -70,6 +73,13 @@ export function updateBossStats(bossId: string, change: (old: BossStats) => Boss
     ...old,
     bosses: { ...old.bosses, [bossId]: change(old.bosses[bossId] ?? EMPTY_BOSS_STATS) },
   }));
+}
+
+// Remembers that the player opened ECHO's Answer for this challenge or phase.
+// Each one counts once, however often it's opened again.
+export function recordEchoAnswer(challengeId: string): void {
+  if (state.echoAnswers.includes(challengeId)) return;
+  updateGameState((old) => ({ ...old, echoAnswers: [...old.echoAnswers, challengeId] }));
 }
 
 function subscribe(listener: () => void): () => void {

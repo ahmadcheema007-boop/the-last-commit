@@ -108,6 +108,10 @@ for (const step of data.steps) {
         if (field === "bubbles") {
           checkWord(item.speaker, SPEAKERS, "speaker", where);
           checkWord(item.tail, TAILS, "tail", where);
+          const alt = item.ifEchoAnswers;
+          if (alt !== undefined && !(Number.isInteger(alt.atLeast) && alt.atLeast > 0 && alt.text)) {
+            problems.push(`${where}: ifEchoAnswers needs a whole number atLeast (1 or more) and a text`);
+          }
         }
         if (field === "captions") {
           if (item.style !== undefined) checkWord(item.style, CAPTION_STYLES, "caption style", where);
@@ -121,6 +125,16 @@ for (const step of data.steps) {
 
 // Print the episode order, e.g. "cold-open(8) -> scene-1(12) -> E1-C1 -> ..."
 // (the number is how many panels a scene has; challenges are in capitals).
+// ECHO must wake up in exactly one scene, before the challenges that use it.
+const echoScenes = data.steps.filter((s) => s.unlocksEcho);
+if (echoScenes.length !== 1) problems.push(`${echoScenes.length} scenes have unlocksEcho (expected 1)`);
+for (const step of data.steps) {
+  if (step.unlocksEcho !== undefined && step.type !== "scene") problems.push(`${step.id}: only a scene can unlock ECHO`);
+  for (const challenge of step.type === "boss" ? step.phases : [step]) {
+    if (challenge.hints && challenge.hints.length !== 3) problems.push(`${challenge.id}: needs 3 hints (nudge, concept, answer)`);
+  }
+}
+
 const order = data.steps.map((s) => {
   if (s.type === "scene") return `${s.id}(${s.panels.length})`;
   if (s.type === "boss") return `BOSS ${s.id}(${s.phases.length} phases)`;
