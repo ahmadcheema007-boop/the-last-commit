@@ -15,7 +15,8 @@
           ],
           "bubbles": [],
           "sfx": [],
-          "sound": ["hum"]
+          "sound": ["hum"],
+          "music": "shop"
         },
         {
           "id": "P02",
@@ -91,7 +92,8 @@
           ],
           "bubbles": [],
           "sfx": [],
-          "sound": ["blackout", "stop-hum"]
+          "sound": ["blackout", "stop-hum"],
+          "music": "none"
         }
       ]
     },
@@ -112,7 +114,8 @@
           ],
           "sfx": [],
           "effect": "glitch",
-          "sound": ["glitch"]
+          "sound": ["glitch"],
+          "music": "loop"
         },
         {
           "id": "P09",
@@ -468,7 +471,8 @@
           "sfx": [
             {"text": "SKRRZZZT", "position": "bottom-left"}
           ],
-          "sound": ["skrrzzzt"]
+          "sound": ["skrrzzzt"],
+          "music": "boss"
         }
       ]
     },
@@ -574,7 +578,8 @@
             {"speaker": "noor", "text": "You made BOLT blink. Told you that you get it.", "position": "top-right", "tail": "down"}
           ],
           "sfx": [],
-          "sound": ["tick", "chime", "stop-wind"]
+          "sound": ["tick", "chime", "stop-wind"],
+          "music": "midnight"
         }
       ]
     },
@@ -632,7 +637,8 @@
             {"speaker": "zero", "text": "YOU UNDERSTOOD IT. INTERESTING.", "position": "top-right", "tail": "down-left", "ifEchoAnswers": {"atLeast": 2, "text": "YOU NEEDED THE MACHINE TO SAVE HER. JUST LIKE THE REST OF THEM."}}
           ],
           "sfx": [],
-          "sound": ["glitch"]
+          "sound": ["glitch"],
+          "music": "none"
         },
         {
           "id": "P32",

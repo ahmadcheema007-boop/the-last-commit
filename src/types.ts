@@ -1,5 +1,6 @@
 // src/types.ts
 // Shared shapes for challenge data and engine results.
+import type { MusicName } from "./engine/music";
 import type { SoundCue } from "./engine/sounds";
 
 // A variable the checker expects to find after the player's code runs.
@@ -96,6 +97,9 @@ export type VarInfo =
     // order, 0.4s apart; "hum" or "wind" starts that loop and "stop-hum" or
     // "stop-wind" stops it. Loops keep going, across scenes too, until stopped.
     sound?: SoundCue[];
+    // Switch the music when the panel appears ("none" = silence). It keeps
+    // playing, across scenes and challenges, until another panel changes it.
+    music?: MusicName | "none";
   };
 
   // One scene: a heading and a list of panels played in order. 

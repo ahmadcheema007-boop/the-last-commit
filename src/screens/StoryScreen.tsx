@@ -6,18 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import Panel from "../components/Panel";
 import { panelImagePath } from "../engine/panelImage";
-import { loopsAfter, playLoops, playPanelSounds, type LoopName } from "../engine/sounds";
+import { playPanelSounds, playSoundState, soundAfter, type SoundState } from "../engine/sounds";
 import type { Scene } from "../types";
 
 type StoryScreenProps = {
   scene: Scene;
-  // The looping sounds already running when the scene starts. Leave it out
-  // (the boss's title card does) to leave the loops alone.
-  loopsAtStart?: LoopName[];
+  // The loops and music already playing when the scene starts. Leave it out
+  // (the boss's title card does) to leave them alone.
+  soundAtStart?: SoundState;
   onDone: () => void;
 };
 
-function StoryScreen({ scene, loopsAtStart, onDone }: StoryScreenProps) {
+function StoryScreen({ scene, soundAtStart, onDone }: StoryScreenProps) {
   const [index, setIndex] = useState(0); // which panel is on screen
   const [direction, setDirection] = useState<1 | -1>(1); // 1 = forwards, -1 = back
   const screenRef = useRef<HTMLDivElement>(null);
@@ -59,13 +59,13 @@ function StoryScreen({ scene, loopsAtStart, onDone }: StoryScreenProps) {
     return () => window.removeEventListener("keydown", handleKey);
   });
 
-  // When the panel changes: play its sounds, and set the loops to what they
-  // should be at this panel. They're worked out from the scene's first panel up
-  // to this one, so going Back undoes a "stop-hum" too.
+  // When the panel changes: play its sounds, and set the loops and music to
+  // what they should be at this panel. They're worked out from the scene's
+  // first panel up to this one, so going Back undoes a "stop-hum" too.
   useEffect(() => {
-    if (loopsAtStart) playLoops(loopsAfter(loopsAtStart, scene.panels.slice(0, index + 1)));
+    if (soundAtStart) playSoundState(soundAfter(soundAtStart, scene.panels.slice(0, index + 1)));
     playPanelSounds(scene.panels[index].sound);
-  }, [index, scene, loopsAtStart]);
+  }, [index, scene, soundAtStart]);
 
   // When the panel changes: go back to the top (phones can scroll), and load the
   // next image early so it's ready before it slides in.

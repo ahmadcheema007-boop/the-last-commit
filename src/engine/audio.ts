@@ -4,11 +4,12 @@
 //
 // How the sound flows (each box is an "audio node"; sound goes left to right):
 //
-//   one-shot effects ──► effects bus ─┐
-//                                     ├─► master ─► compressor ─► speakers
-//   music track(s) ──► fade ─► music bus ─┘
+//   one-shot effects ─────────────────► effects bus ─┐
+//   loops ──► fade ─► loop bus ──────────────┘        ├─► master ─► compressor ─► speakers
+//   music track(s) ──► fade ─► music bus ─────────────┘
 //
-//   - The buses set the music and effects volumes.
+//   - The buses set the music and effects volumes. The loop bus turns the
+//     loops (wind, hum) down into the background on challenge screens.
 //   - Master is the mute switch (volume 0 or 1).
 //   - The compressor squashes sudden loud peaks, so many sounds at once don't distort.
 //   - Each music track gets its own "fade" volume, so one can fade out while
@@ -17,7 +18,7 @@
 // How to use it:
 //   unlockAudio()            call from a click (START / CONTINUE): turns sound on
 //   playSfx(recipe, delay)   play a one-shot sound effect, now or `delay` seconds from now
-//   setLoops(loops)          keep exactly these looping sounds running (wind, hum...)
+//   setLoops(loops, volume)  keep exactly these looping sounds running (wind, hum...)
 //   playMusic(track)         switch music with a crossfade (null = silence)
 //   setMuted / setMusicVolume / setEffectsVolume    change the settings
 //   useSoundSettings()       the settings inside a React component
@@ -122,6 +123,7 @@ type Graph = {
   master: GainNode;
   musicBus: GainNode;
   effectsBus: GainNode;
+  loopBus: GainNode;
 };
 let graph: Graph | null = null;
 
@@ -136,6 +138,7 @@ let wantedTrack: MusicTrack | null = null;
 type RunningLoop = { fade: GainNode; stop: () => void; fadeOut: number; stopTimer?: number };
 const runningLoops = new Map<string, RunningLoop>();
 let wantedLoops: Loop[] = [];
+let wantedLoopVolume = 1;
 
 // Our ears hear loudness on a curve, not a straight line: half the slider
 // should sound half as loud, which takes much less than half the signal.
@@ -192,8 +195,11 @@ export function unlockAudio(): void {
   const effectsBus = ctx.createGain();
   musicBus.connect(master);
   effectsBus.connect(master);
+  const loopBus = ctx.createGain();
+  loopBus.gain.value = wantedLoopVolume;
+  loopBus.connect(effectsBus);
 
-  graph = { ctx, master, musicBus, effectsBus };
+  graph = { ctx, master, musicBus, effectsBus, loopBus };
   applySettings();
   // Some browsers create the context paused even inside a click.
   if (ctx.state !== "running") void ctx.resume();
@@ -204,7 +210,7 @@ export function unlockAudio(): void {
     wantedTrack = null;
     playMusic(track);
   }
-  setLoops(wantedLoops);
+  setLoops(wantedLoops, wantedLoopVolume);
 }
 
 // ---------- Sound effects ----------
@@ -223,10 +229,13 @@ export function playSfx(recipe: SoundRecipe, delay = 0): void {
 // without restarting, a new one fades in, and one left out of the list fades
 // out and stops. setLoops([]) fades them all out. Loops keep running while
 // muted (the master switch silences them), so unmuting brings the wind back.
-export function setLoops(loops: Loop[]): void {
+// `volume` (0 to 1) is for all the loops together; a change glides over 1.5s.
+export function setLoops(loops: Loop[], volume = 1): void {
   wantedLoops = loops;
+  wantedLoopVolume = volume;
   if (!graph) return; // started by unlockAudio()
-  const { ctx, effectsBus } = graph;
+  const { ctx, loopBus } = graph;
+  fadeTo(loopBus.gain, volume, 1.5, ctx);
   const wanted = new Set(loops.map((loop) => loop.id));
 
   // Fade out every running loop that isn't wanted any more, then stop it.
@@ -256,7 +265,7 @@ export function setLoops(loops: Loop[]): void {
     const fade = ctx.createGain();
     fade.gain.value = 0;
     fadeTo(fade.gain, 1, fadeIn, ctx);
-    fade.connect(effectsBus);
+    fade.connect(loopBus);
     runningLoops.set(loop.id, { fade, stop: loop.start(ctx, fade), fadeOut: loop.fadeOut ?? 2 });
   }
 }

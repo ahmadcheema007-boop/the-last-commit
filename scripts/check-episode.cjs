@@ -34,6 +34,8 @@ const ONE_SHOT_SOUNDS = [
 ];
 const LOOP_SOUNDS = ["hum", "wind"];
 const SOUND_CUES = [...ONE_SHOT_SOUNDS, ...LOOP_SOUNDS, ...LOOP_SOUNDS.map((loop) => `stop-${loop}`)];
+// The same track names as src/engine/music.ts, plus "none" for silence.
+const MUSIC = ["shop", "loop", "boss", "midnight", "none"];
 
 const MAX_CAPTION_WORDS = 24; // captions must be under 25 words
 
@@ -44,6 +46,9 @@ const missingImages = new Set();
 // The loops running at this point of the episode. Loops carry on across scenes,
 // so starting one that's already on, or stopping one that's off, is a mistake.
 const loopsOn = new Set();
+// The music playing at this point ("none" at the start). It also carries on
+// across scenes, so switching to the track that's already playing is a mistake.
+let musicOn = "none";
 
 // A boss fight: its portrait must exist, and every phase must be a complete
 // challenge with a unique id.
@@ -106,6 +111,13 @@ for (const step of data.steps) {
       if (!fs.existsSync(path.join("public", url))) missingImages.add(url);
     }
     if (panel.effect !== undefined) checkWord(panel.effect, EFFECTS, "effect", where);
+
+    // Music: an optional track name that changes what's playing.
+    if (panel.music !== undefined) {
+      checkWord(panel.music, MUSIC, "music", where);
+      if (panel.music === musicOn) problems.push(`${where}: music "${panel.music}" is already playing`);
+      musicOn = panel.music;
+    }
 
     // Sounds: an optional list of known names. Loops must be started before
     // they're stopped.

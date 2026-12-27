@@ -6,7 +6,15 @@ import { MotionConfig } from "motion/react";
 import { getGameState, resetGameState, updateGameState, useGameState } from "./engine/gameState";
 import { whenReady } from "./engine/runner";
 import { unlockAudio } from "./engine/audio";
-import { loopsAfter, playLoops, type LoopName, type SoundCue } from "./engine/sounds";
+import type { MusicName } from "./engine/music";
+import {
+  BACKGROUND_LOOPS,
+  SILENCE,
+  playSoundState,
+  soundAfter,
+  type SoundCue,
+  type SoundState,
+} from "./engine/sounds";
 import SoundControls from "./components/SoundControls";
 import type { Helper } from "./components/HintPanel";
 import BossScreen from "./screens/BossScreen";
@@ -52,12 +60,13 @@ type LooseBubble = Omit<PanelBubble, "speaker" | "position" | "tail"> & {
   tail: string;
 };
 type LooseSfx = Omit<PanelSfx, "position"> & { position: string };
-type LoosePanel = Omit<StoryPanel, "captions" | "bubbles" | "sfx" | "effect" | "sound"> & {
+type LoosePanel = Omit<StoryPanel, "captions" | "bubbles" | "sfx" | "effect" | "sound" | "music"> & {
   captions: LooseCaption[];
   bubbles: LooseBubble[];
   sfx: LooseSfx[];
   effect?: string;
   sound?: string[];
+  music?: string;
 };
 type LooseScene = Omit<Scene, "panels"> & { type: string; panels: LoosePanel[] };
 type LooseChallenge = Challenge & { type: string };
@@ -119,6 +128,10 @@ const SOUND_CUES = {
   echo: true, blackout: true, storm: true,
   hum: true, wind: true, "stop-hum": true, "stop-wind": true,
 } satisfies Record<SoundCue, true>;
+// Every track in src/engine/music.ts, plus "none" for silence.
+const MUSIC_CUES = {
+  shop: true, loop: true, boss: true, midnight: true, none: true,
+} satisfies Record<MusicName | "none", true>;
 
 // Throws a clear error if `value` is set but isn't one of the allowed words.
 function checkWord(value: string | undefined, allowed: object, field: string, where: string) {
@@ -141,6 +154,7 @@ for (const step of looseSteps) {
       for (const cue of panel.sound ?? []) {
         checkWord(cue, SOUND_CUES, "sound", where);
       }
+      checkWord(panel.music, MUSIC_CUES, "music", where);
       for (const words of [...panel.captions, ...panel.bubbles, ...panel.sfx]) {
         checkWord(words.position, POSITIONS, "position", where);
       }
@@ -170,18 +184,16 @@ function helperFor(stepIndex: number): Helper {
   return echoWakes !== -1 && stepIndex > echoWakes ? "echo" : "mara";
 }
 
-// The looping sounds (hum, wind) running when each step begins. Loops carry on
-// from scene to scene, through the challenges and the boss, until a panel stops
-// them, so each step starts with whatever the panels before it left on.
-// loopsAtStep[steps.length] is for the recap screen after the last step.
-const loopsAtStep: LoopName[][] = [];
+// The loops (hum, wind) and music playing when each step begins. Both carry on
+// from scene to scene, through the challenges and the boss, until a panel
+// changes them, so each step starts with whatever the panels before it left.
+const soundAtStep: SoundState[] = [];
 {
-  let on: LoopName[] = [];
+  let state = SILENCE;
   for (const step of steps) {
-    loopsAtStep.push(on);
-    if (step.type === "scene") on = loopsAfter(on, step.panels);
+    soundAtStep.push(state);
+    if (step.type === "scene") state = soundAfter(state, step.panels);
   }
-  loopsAtStep.push(on);
 }
 
 // Only the challenge steps, for the "Challenge X of 4" label.
@@ -201,11 +213,18 @@ function App() {
       .catch((err) => setStatus("Archive failed to load: " + String(err)));
   }, []);
 
-  // The looping sounds. A scene sets its own, panel by panel (the hum stops at
-  // the blackout), so here it's only the title screen (none) and the other steps.
+  // The loops and music. A scene sets its own, panel by panel (the hum stops at
+  // the blackout), so this handles everything else:
+  //   title screen: the shop theme (heard from the START click: browser rule)
+  //   challenges: whatever was playing, with the loops in the background
+  //   boss fight: the boss track, loops in the background
+  //   recap: the midnight theme, no loops
   useEffect(() => {
-    if (!started) playLoops([]);
-    else if (steps[index]?.type !== "scene") playLoops(loopsAtStep[index] ?? []);
+    const step = steps[index];
+    if (!started) playSoundState({ loops: [], music: "shop" });
+    else if (step === undefined) playSoundState({ loops: [], music: "midnight" });
+    else if (step.type === "challenge") playSoundState(soundAtStep[index], BACKGROUND_LOOPS);
+    else if (step.type === "boss") playSoundState({ ...soundAtStep[index], music: "boss" }, BACKGROUND_LOOPS);
   }, [started, index]);
 
   // A save exists once the player has finished the first step.
@@ -246,7 +265,7 @@ function App() {
     screen = <RecapScreen recap={recap} bossPhases={bossPhases} onPlayAgain={newGame} />;
   } else if (step.type === "scene") {
     // TypeScript now knows `step` is a scene, so it has `panels`.
-    screen = <StoryScreen key={step.id} scene={step} loopsAtStart={loopsAtStep[index]} onDone={next} />;
+    screen = <StoryScreen key={step.id} scene={step} soundAtStart={soundAtStep[index]} onDone={next} />;
   } else if (step.type === "boss") {
     screen = <BossScreen key={step.id} boss={step} helper={helperFor(index)} onDone={next} />;
   } else {
