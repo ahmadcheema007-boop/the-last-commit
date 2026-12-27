@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { getGameState, resetGameState, updateGameState, useGameState } from "./engine/gameState";
 import { whenReady } from "./engine/runner";
+import { unlockAudio } from "./engine/audio";
+import SoundControls from "./components/SoundControls";
 import type { Helper } from "./components/HintPanel";
 import BossScreen from "./screens/BossScreen";
 import ChallengeScreen from "./screens/ChallengeScreen";
@@ -186,7 +188,9 @@ function App() {
   // key listener isn't removed and re-added every time the status line changes.
   // CONTINUE: pick up at the saved step, keeping everything else (ECHO count too).
   // Math.min guards against a save from a longer version of the episode.
+  // Both start the sound: the click on START/CONTINUE is what lets the browser play it.
   const continueGame = useCallback(() => {
+    unlockAudio();
     setIndex(Math.min(getGameState().step, steps.length));
     setStarted(true);
   }, []);
@@ -194,6 +198,7 @@ function App() {
   // NEW GAME (after "Start over?"), START with no save, and Play again:
   // wipe the save and start from the first step.
   const newGame = useCallback(() => {
+    unlockAudio();
     resetGameState();
     setIndex(0);
     setStarted(true);
@@ -227,6 +232,8 @@ function App() {
   // Motion skips movement and zoom animations (fades still play).
   return (
     <MotionConfig reducedMotion="user">
+      {/* The mute button and volume sliders, on every screen. */}
+      <SoundControls />
       {!started ? (
         // Before START: only the title screen, no page header.
         <TitleScreen status={status} hasSave={hasSave} onContinue={continueGame} onNewGame={newGame} />

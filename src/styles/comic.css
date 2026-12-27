@@ -1606,3 +1606,70 @@
   letter-spacing: 0.2em;
   color: var(--caption);
 }
+
+/* ---------- Sound controls ---------- */
+/* Pinned to the bottom-left corner, above every screen (the boss's effects
+   layer is z-index 20). The wall clock already has the top-right corner. */
+.sound-controls {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: var(--font-body);
+}
+.sound-buttons {
+  display: flex;
+  gap: 6px;
+}
+.sound-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+.sound-more { width: 28px; }
+.sound-button:hover { background: var(--caption); }
+.sound-button:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--ink); }
+.sound-button[aria-pressed="true"] { background: #bdb6a8; } /* muted: greyed paper */
+.sound-button:focus-visible,
+.sound-panel input:focus-visible { outline: 2px solid var(--caption); outline-offset: 3px; }
+
+/* The volume sliders: a small comic panel above the buttons. */
+.sound-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.sound-panel label {
+  display: grid;
+  grid-template-columns: 64px 120px;
+  align-items: center;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dark);
+}
+.sound-panel input { accent-color: var(--danger); margin: 0; }
+
+/* Phones: smaller and see-through until touched, so it covers less of the story. */
+@media (max-width: 640px) {
+  .sound-controls { left: 8px; bottom: 8px; opacity: 0.75; }
+  .sound-controls:focus-within { opacity: 1; }
+  .sound-button { width: 34px; height: 34px; border-width: 2px; }
+  .sound-more { width: 24px; }
+}
