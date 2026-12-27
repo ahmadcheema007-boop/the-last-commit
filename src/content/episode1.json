@@ -16,7 +16,8 @@
           "bubbles": [],
           "sfx": [],
           "sound": ["hum"],
-          "music": "shop"
+          "music": "shop",
+          "ambient": ["alarm"]
         },
         {
           "id": "P02",
@@ -29,7 +30,8 @@
           "sfx": [
             {"text": "KRRRANG", "position": "bottom-right"}
           ],
-          "sound": ["krrrang"]
+          "sound": ["krrrang"],
+          "ambient": ["alarm"]
         },
         {
           "id": "P03",
@@ -55,7 +57,8 @@
           ],
           "bubbles": [],
           "sfx": [],
-          "sound": ["hum", "wind"]
+          "sound": ["hum", "wind"],
+          "ambient": ["snow", "lamp-flicker"]
         },
         {
           "id": "P05",
@@ -69,7 +72,8 @@
             {"speaker": "jules", "text": "I fix toasters, Noor. I don’t code.", "position": "top-left", "tail": "down"}
           ],
           "sfx": [],
-          "sound": ["bolt-beep"]
+          "sound": ["bolt-beep"],
+          "ambient": ["snow", "lamp-flicker"]
         },
         {
           "id": "P06",
@@ -81,7 +85,8 @@
             {"speaker": "jules", "text": "I swapped a fuse. Code is for people who... get it.", "position": "top-left", "tail": "down"},
             {"speaker": "noor", "text": "You get it. You just haven’t noticed yet.", "position": "top-right", "tail": "down"}
           ],
-          "sfx": []
+          "sfx": [],
+          "ambient": ["lamp-flicker"]
         },
         {
           "id": "P07",
@@ -93,7 +98,8 @@
           "bubbles": [],
           "sfx": [],
           "sound": ["blackout", "stop-hum"],
-          "music": "none"
+          "music": "none",
+          "ambient": ["blackout"]
         }
       ]
     },
@@ -157,7 +163,8 @@
             {"speaker": "jules", "text": "Who are you?", "position": "top-left", "tail": "down"}
           ],
           "sfx": [],
-          "sound": ["storm"]
+          "sound": ["storm"],
+          "ambient": ["snow"]
         },
         {
           "id": "P12",
@@ -168,7 +175,8 @@
             {"speaker": "mara", "text": "Archive maintenance. The whole grid just went down, and this house lit up on my scanner like a bonfire.", "position": "top-right", "tail": "down"}
           ],
           "sfx": [],
-          "sound": ["scanner"]
+          "sound": ["scanner"],
+          "ambient": ["scanner"]
         },
         {
           "id": "P13",
@@ -182,7 +190,8 @@
             {"speaker": "jules", "text": "So fix it!", "position": "top-left", "tail": "down"}
           ],
           "sfx": [],
-          "sound": ["glitch"]
+          "sound": ["glitch"],
+          "ambient": ["scanner"]
         },
         {
           "id": "P14",
@@ -397,7 +406,8 @@
             {"speaker": "jules", "text": "When she was little, she was scared of chinook storms. I’d stand in her doorway and blink a flashlight five times. It meant “I’m here.”", "position": "top-left", "tail": "down"}
           ],
           "sfx": [],
-          "sound": ["storm"]
+          "sound": ["storm"],
+          "ambient": ["dust"]
         },
         {
           "id": "P22",
@@ -447,7 +457,8 @@
           ],
           "bubbles": [],
           "sfx": [],
-          "sound": ["bolt-blink"]
+          "sound": ["bolt-blink"],
+          "ambient": ["dust"]
         },
         {
           "id": "P24",
@@ -597,7 +608,8 @@
           ],
           "bubbles": [],
           "sfx": [],
-          "sound": ["scanner"]
+          "sound": ["scanner"],
+          "ambient": ["scanner"]
         },
         {
           "id": "P29",
@@ -638,7 +650,8 @@
           ],
           "sfx": [],
           "sound": ["glitch"],
-          "music": "none"
+          "music": "none",
+          "ambient": ["alarm"]
         },
         {
           "id": "P32",
@@ -649,7 +662,8 @@
           ],
           "bubbles": [],
           "sfx": [],
-          "sound": ["hum"]
+          "sound": ["hum"],
+          "ambient": ["aurora"]
         },
         {
           "id": "P33",

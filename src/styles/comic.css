@@ -1673,3 +1673,249 @@
   .sound-button { width: 34px; height: 34px; border-width: 2px; }
   .sound-more { width: 24px; }
 }
+
+/* ---------- Begin screen ("CLICK TO BEGIN") ---------- */
+/* The night sky and halftone dots from <body>, with one comic panel in the middle. */
+.begin-screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background:
+    radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.7) 100%),
+    radial-gradient(rgba(232, 32, 42, 0.18) 1.5px, transparent 2px) 0 0 / 12px 12px,
+    var(--night);
+}
+.begin-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 36px 44px 28px;
+  background: var(--paper);
+  border: 6px solid var(--ink);
+  box-shadow: 10px 10px 0 var(--ink);
+  rotate: -1.5deg; /* a slightly tilted panel, like a page pinned up */
+  text-align: center;
+}
+.begin-episode {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.25em;
+  color: var(--text-dark);
+}
+.begin-button {
+  padding: 14px 34px 10px;
+  font-family: var(--font-title);
+  font-size: clamp(32px, 6vw, 56px);
+  letter-spacing: 3px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--caption);
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  cursor: pointer;
+  animation: begin-pulse 1.6s ease-in-out infinite;
+}
+.begin-button:hover { background: var(--amber); }
+.begin-button:active { translate: 3px 3px; box-shadow: 3px 3px 0 var(--ink); }
+.begin-button:focus-visible { outline: 3px solid var(--danger); outline-offset: 5px; }
+.begin-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-dark);
+}
+@keyframes begin-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.05; }
+}
+
+/* ---------- Ambient effects (moving light and weather over the art) ---------- */
+/* Each effect is one see-through layer over the panel's art. Sizes use cqw
+   (1% of the story frame's width), so they scale with the panel. */
+.ambient-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ambient,
+.ambient::before,
+.ambient::after {
+  position: absolute;
+  inset: 0;
+}
+.ambient::before,
+.ambient::after { content: ""; }
+
+/* Snow: two layers of dots (small far flakes, bigger blurred near flakes),
+   blown down and to the left by the chinook. Each layer is a repeating tile of
+   dots that slides by exactly one tile per loop, so the loop has no jump. It
+   fades in from the right: the shop's window and door are on that side. */
+.ambient-snow {
+  -webkit-mask-image: linear-gradient(to right, transparent 30%, #000 70%);
+  mask-image: linear-gradient(to right, transparent 30%, #000 70%);
+}
+.ambient-snow::before {
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.3px);
+  background-size: 9cqw 9cqw, 5cqw 5cqw;
+  background-position: 0 0, 2cqw 3cqw;
+  animation: snow-far 7s linear infinite;
+}
+.ambient-snow::after {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0 2px, transparent 3px);
+  background-size: 17cqw 13cqw;
+  filter: blur(1px);
+  animation: snow-near 4s linear infinite;
+}
+@keyframes snow-far {
+  to { background-position: -9cqw 18cqw, -3cqw 13cqw; }
+}
+@keyframes snow-near {
+  to { background-position: -17cqw 26cqw; }
+}
+
+/* Lamp flicker: warm glows where the shop's desk lamps are, brightening the
+   art (screen blending only ever adds light). Mostly steady, with an
+   irregular stutter now and then, like an old bulb. */
+.ambient-lamp-flicker {
+  background:
+    radial-gradient(circle at 20% 42%, rgba(255, 190, 90, 0.4), transparent 30%),
+    radial-gradient(circle at 60% 45%, rgba(255, 190, 90, 0.3), transparent 25%);
+  mix-blend-mode: screen;
+  animation: lamp-flicker 6s steps(1) infinite;
+}
+@keyframes lamp-flicker {
+  0%, 100% { opacity: 1; }
+  38% { opacity: 0.45; }
+  39% { opacity: 1; }
+  40% { opacity: 0.6; }
+  42% { opacity: 1; }
+  81% { opacity: 0.75; }
+  82% { opacity: 1; }
+}
+
+/* Alarm: a red emergency beacon. The whole panel pulses red, and a beam (a
+   slice of a cone-shaped gradient) sweeps round like a rotating light. */
+.ambient-alarm {
+  animation: alarm-pulse 1.6s ease-in-out infinite;
+}
+.ambient-alarm::before {
+  inset: -60%; /* bigger than the panel, so the corners stay covered as it turns */
+  background: conic-gradient(transparent 0 290deg, rgba(255, 50, 50, 0.4) 330deg, transparent 360deg);
+  mix-blend-mode: screen;
+  animation: alarm-spin 1.6s linear infinite;
+}
+@keyframes alarm-pulse {
+  0%, 100% { background-color: rgba(214, 40, 57, 0.06); }
+  50% { background-color: rgba(214, 40, 57, 0.26); }
+}
+@keyframes alarm-spin {
+  to { rotate: 360deg; }
+}
+
+/* Blackout: the lights stutter twice, then die. It stays dark, except for a
+   faint blue glow where the window is. `forwards` keeps the last frame. */
+.ambient-blackout {
+  background: radial-gradient(ellipse at 76% 38%, rgba(20, 40, 90, 0.35), rgba(0, 2, 10, 0.78) 55%);
+  animation: blackout 1.6s steps(1) forwards;
+}
+@keyframes blackout {
+  0% { opacity: 0; }
+  10% { opacity: 0.85; }
+  16% { opacity: 0; }
+  28% { opacity: 0.95; }
+  34% { opacity: 0.25; }
+  48%, 100% { opacity: 1; }
+}
+
+/* Scanner: Mara's amber glow sweeping slowly left and right, with a bright
+   scan line through its middle. */
+.ambient-scanner {
+  inset: 0 auto 0 0;
+  width: 50%;
+  background: radial-gradient(ellipse at center, rgba(240, 160, 32, 0.45), rgba(240, 160, 32, 0.12) 35%, transparent 65%);
+  mix-blend-mode: screen;
+  translate: 50% 0; /* the middle, where it rests when motion is reduced */
+  animation: scanner-sweep 3.2s ease-in-out infinite alternate;
+}
+.ambient-scanner::after {
+  inset: 10% auto 10% 50%;
+  width: 2px;
+  background: linear-gradient(transparent, rgba(255, 210, 120, 0.8), transparent);
+}
+@keyframes scanner-sweep {
+  from { translate: -20% 0; }
+  to { translate: 120% 0; }
+}
+
+/* Aurora: ribbons of green, blue and violet across the top of the sky, slowly
+   drifting sideways and rippling, softened with blur. */
+.ambient-aurora {
+  bottom: 40%;
+  background: linear-gradient(100deg, transparent 5%, rgba(80, 255, 170, 0.4) 25%, rgba(60, 200, 255, 0.28) 42%,
+    rgba(170, 90, 255, 0.35) 58%, rgba(80, 255, 170, 0.3) 75%, transparent 95%);
+  background-size: 200% 100%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent);
+  mask-image: linear-gradient(to bottom, #000 20%, transparent);
+  mix-blend-mode: screen;
+  filter: blur(1.2cqw);
+  animation:
+    aurora-drift 14s ease-in-out infinite alternate,
+    aurora-ripple 5s ease-in-out infinite;
+}
+@keyframes aurora-drift {
+  from { background-position: 0% 0; }
+  to { background-position: 100% 0; }
+}
+@keyframes aurora-ripple {
+  0%, 100% { opacity: 0.7; transform: skewX(0deg) scaleY(1); }
+  50% { opacity: 1; transform: skewX(-8deg) scaleY(1.12); }
+}
+
+/* Dust: a soft diagonal beam of light with specks floating up through it,
+   twinkling as they catch the light. */
+.ambient-dust {
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 230, 170, 0.12) 45%, transparent 62%);
+  mix-blend-mode: screen;
+}
+.ambient-dust::before {
+  background-image:
+    radial-gradient(circle, rgba(255, 235, 190, 0.9) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle, rgba(255, 235, 190, 0.6) 0 1px, transparent 1.6px);
+  background-size: 11cqw 11cqw, 7cqw 7cqw;
+  background-position: 0 0, 3cqw 4cqw;
+  -webkit-mask-image: linear-gradient(115deg, transparent 25%, #000 45%, transparent 68%);
+  mask-image: linear-gradient(115deg, transparent 25%, #000 45%, transparent 68%);
+  animation:
+    dust-float 18s linear infinite,
+    dust-twinkle 3s ease-in-out infinite alternate;
+}
+@keyframes dust-float {
+  to { background-position: 11cqw -11cqw, 7cqw -3cqw; }
+}
+@keyframes dust-twinkle {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+/* Reduced motion: every ambient effect stands still. The lights and colours
+   stay (the lamp glow, the red alarm, the dark blackout, the scanner glow in
+   the middle, the aurora), but the snow and dust specks are hidden, because
+   frozen in place they'd look like marks on the picture. The sound still plays. */
+@media (prefers-reduced-motion: reduce) {
+  .ambient,
+  .ambient::before,
+  .ambient::after,
+  .begin-button {
+    animation: none;
+  }
+  .ambient-snow,
+  .ambient-dust::before {
+    display: none;
+  }
+  .ambient-alarm { background-color: rgba(214, 40, 57, 0.18); }
+}

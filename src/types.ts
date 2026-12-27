@@ -49,6 +49,17 @@ export type VarInfo =
   // Special effects a panel can play.
   export type PanelEffect = "glitch" | "shake" | "flash";
 
+  // Moving light and weather drawn softly over the art, for as long as the
+  // panel is on screen (see "Ambient effects" in comic.css).
+  export type PanelAmbient =
+    | "snow" // snow blowing past, strongest on the right (the shop's window and door)
+    | "lamp-flicker" // the shop's warm desk lamps, flickering
+    | "alarm" // a red emergency beacon sweeping round
+    | "blackout" // the lights failing, then darkness
+    | "scanner" // Mara's amber scanner glow sweeping across
+    | "aurora" // northern lights shimmering across the sky
+    | "dust"; // dust drifting in a beam of light
+
   // Where words sit on the art. There is no "middle-center" on purpose:
   // that would cover the most important part of the picture.
   export type Position =
@@ -100,6 +111,7 @@ export type VarInfo =
     // Switch the music when the panel appears ("none" = silence). It keeps
     // playing, across scenes and challenges, until another panel changes it.
     music?: MusicName | "none";
+    ambient?: PanelAmbient[]; // moving effects over the art, e.g. ["snow", "lamp-flicker"]
   };
 
   // One scene: a heading and a list of panels played in order. 

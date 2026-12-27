@@ -17,6 +17,7 @@ import {
 } from "./engine/sounds";
 import SoundControls from "./components/SoundControls";
 import type { Helper } from "./components/HintPanel";
+import BeginScreen from "./screens/BeginScreen";
 import BossScreen from "./screens/BossScreen";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import RecapScreen from "./screens/RecapScreen";
@@ -34,6 +35,7 @@ import type {
   PanelBubble,
   PanelCaption,
   PanelCard,
+  PanelAmbient,
   PanelEffect,
   PanelSfx,
   Position,
@@ -60,13 +62,14 @@ type LooseBubble = Omit<PanelBubble, "speaker" | "position" | "tail"> & {
   tail: string;
 };
 type LooseSfx = Omit<PanelSfx, "position"> & { position: string };
-type LoosePanel = Omit<StoryPanel, "captions" | "bubbles" | "sfx" | "effect" | "sound" | "music"> & {
+type LoosePanel = Omit<StoryPanel, "captions" | "bubbles" | "sfx" | "effect" | "sound" | "music" | "ambient"> & {
   captions: LooseCaption[];
   bubbles: LooseBubble[];
   sfx: LooseSfx[];
   effect?: string;
   sound?: string[];
   music?: string;
+  ambient?: string[];
 };
 type LooseScene = Omit<Scene, "panels"> & { type: string; panels: LoosePanel[] };
 type LooseChallenge = Challenge & { type: string };
@@ -120,6 +123,9 @@ const POSITIONS = {
 const CAPTION_STYLES = { code: true } satisfies Record<CaptionStyle, true>;
 const TAILS = { "down-left": true, down: true, "down-right": true } satisfies Record<Tail, true>;
 const EFFECTS = { glitch: true, shake: true, flash: true } satisfies Record<PanelEffect, true>;
+const AMBIENTS = {
+  snow: true, "lamp-flicker": true, alarm: true, blackout: true, scanner: true, aurora: true, dust: true,
+} satisfies Record<PanelAmbient, true>;
 // Every sound name in src/engine/sounds.ts: one-shots, loops, and loop stops.
 const SOUND_CUES = {
   keys: true, tick: true, chime: true, glitch: true, krrrang: true, skrrzzzt: true,
@@ -155,6 +161,9 @@ for (const step of looseSteps) {
         checkWord(cue, SOUND_CUES, "sound", where);
       }
       checkWord(panel.music, MUSIC_CUES, "music", where);
+      for (const ambient of panel.ambient ?? []) {
+        checkWord(ambient, AMBIENTS, "ambient effect", where);
+      }
       for (const words of [...panel.captions, ...panel.bubbles, ...panel.sfx]) {
         checkWord(words.position, POSITIONS, "position", where);
       }
@@ -205,6 +214,7 @@ const bossPhases = steps.reduce((sum, step) => sum + (step.type === "boss" ? ste
 function App() {
   const [status, setStatus] = useState("Archive loading...");
   const [index, setIndex] = useState(0);
+  const [begun, setBegun] = useState(false); // false = show "CLICK TO BEGIN"
   const [started, setStarted] = useState(false); // false = show the title screen
 
   useEffect(() => {
@@ -215,7 +225,7 @@ function App() {
 
   // The loops and music. A scene sets its own, panel by panel (the hum stops at
   // the blackout), so this handles everything else:
-  //   title screen: the shop theme (heard from the START click: browser rule)
+  //   title screen: the shop theme (heard once CLICK TO BEGIN turns sound on)
   //   challenges: whatever was playing, with the loops in the background
   //   boss fight: the boss track, loops in the background
   //   recap: the midnight theme, no loops
@@ -236,6 +246,13 @@ function App() {
     updateGameState((old) => ({ ...old, step: after }));
     setIndex(after);
   };
+
+  // CLICK TO BEGIN: the click turns the sound on (browser rule), so the title
+  // screen that appears next plays its intro with the shop theme.
+  const begin = useCallback(() => {
+    unlockAudio();
+    setBegun(true);
+  }, []);
 
   // useCallback keeps these the same functions between renders, so TitleScreen's
   // key listener isn't removed and re-added every time the status line changes.
@@ -287,7 +304,9 @@ function App() {
     <MotionConfig reducedMotion="user">
       {/* The mute button and volume sliders, on every screen. */}
       <SoundControls />
-      {!started ? (
+      {!begun ? (
+        <BeginScreen onBegin={begin} />
+      ) : !started ? (
         // Before START: only the title screen, no page header.
         <TitleScreen status={status} hasSave={hasSave} onContinue={continueGame} onNewGame={newGame} />
       ) : step === undefined || step.type === "scene" ? (

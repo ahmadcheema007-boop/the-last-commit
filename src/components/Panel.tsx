@@ -3,15 +3,31 @@
 //   1. the background: an illustration, a text card, or a "missing image" notice
 //   2. the words: captions, speech bubbles and sound effects, placed ON the art
 //   3. the effect: glitch, shake or flash (see comic.css)
+// plus, between the art and the words, the ambient effects: snow, lamp light,
+// alarms... drawn over the art (or over the "missing image" notice).
 import { useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useGameState } from "../engine/gameState";
 import { panelImagePath } from "../engine/panelImage";
-import type { PanelCard, Position, StoryPanel } from "../types";
+import type { PanelAmbient, PanelCard, Position, StoryPanel } from "../types";
 import Caption from "./Caption";
 import SpeechBubble from "./SpeechBubble";
 
 // ---------- Layer 1: the background ----------
+
+// The ambient effects: one see-through layer per effect, drawn and animated
+// entirely by CSS (the classes in comic.css). Hidden from screen readers:
+// they're decoration.
+function Ambient({ effects }: { effects: PanelAmbient[] | undefined }) {
+  if (!effects?.length) return null;
+  return (
+    <div className="ambient-layer" aria-hidden="true">
+      {effects.map((effect) => (
+        <div key={effect} className={`ambient ambient-${effect}`} />
+      ))}
+    </div>
+  );
+}
 
 type ArtProps = { panel: StoryPanel; image: string; glitching: boolean };
 
@@ -27,6 +43,7 @@ function Art({ panel, image, glitching }: ArtProps) {
         <p className="panel-missing-id">{panel.id}</p>
         <p className="panel-missing-file">Missing: public{src}</p>
         <p className="panel-missing-shot">{panel.description}</p>
+        <Ambient effects={panel.ambient} />
       </div>
     );
   }
@@ -46,6 +63,7 @@ function Art({ panel, image, glitching }: ArtProps) {
           <div className="ghost ghost-cyan" style={{ backgroundImage: `url("${src}")` }} />
         </div>
       )}
+      <Ambient effects={panel.ambient} />
     </motion.div>
   );
 }

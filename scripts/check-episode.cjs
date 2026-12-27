@@ -26,6 +26,7 @@ const CAPTION_STYLES = ["code"];
 const TAILS = ["down-left", "down", "down-right"];
 const SPEAKERS = ["jules", "noor", "mara", "echo", "zero", "warden"];
 const EFFECTS = ["glitch", "shake", "flash"];
+const AMBIENTS = ["snow", "lamp-flicker", "alarm", "blackout", "scanner", "aurora", "dust"];
 // The same sound names as src/engine/sounds.ts: one-shots, then loops.
 const ONE_SHOT_SOUNDS = [
   "keys", "tick", "chime", "glitch", "krrrang", "skrrzzzt", "compile", "critical",
@@ -111,6 +112,16 @@ for (const step of data.steps) {
       if (!fs.existsSync(path.join("public", url))) missingImages.add(url);
     }
     if (panel.effect !== undefined) checkWord(panel.effect, EFFECTS, "effect", where);
+
+    // Ambient effects: an optional list of known names, each used once.
+    if (panel.ambient !== undefined) {
+      if (!Array.isArray(panel.ambient)) {
+        problems.push(`${where}: ambient must be a list, e.g. ["snow"]`);
+      } else {
+        for (const ambient of panel.ambient) checkWord(ambient, AMBIENTS, "ambient effect", where);
+        if (new Set(panel.ambient).size !== panel.ambient.length) problems.push(`${where}: an ambient effect is listed twice`);
+      }
+    }
 
     // Music: an optional track name that changes what's playing.
     if (panel.music !== undefined) {
