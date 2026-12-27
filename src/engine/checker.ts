@@ -1,5 +1,6 @@
 // src/engine/checker.ts
 // Decides whether the player's code solves a challenge, and if not, says why in plain words.
+import { explainError, type FriendlyError } from "./errors";
 import { runPython, type RunResult } from "./runner";
 import type { Challenge, ChallengeTest } from "../types";
 
@@ -7,6 +8,7 @@ export type CheckResult = {
   passed: boolean;
   reason?: string; // the first problem found, written for the player
   run?: RunResult; // the run to show in the console (the failing one, or the last one)
+  error?: FriendlyError; // when Python itself stopped with an error: the editor line and the real error
 };
 
 // Runs every test for a challenge. Stops at the first problem.
@@ -33,6 +35,13 @@ export async function checkChallenge(challenge: Challenge, playerCode: string): 
     const run = await runPython(fullCode, varNames);
     lastRun = run;
 
+    // Python stopped with an error (not a time-out): explain it in plain English.
+    // The setup lines came first, so Python's line numbers are that many too high.
+    if (!run.ok && !run.timedOut) {
+      const error = explainError(run.error ?? "", countSetupLines(challenge), fullCode);
+      return { passed: false, reason: whenPrefix(test) + error.message, run, error };
+    }
+
     const problem = findProblem(challenge, test, run);
     if (problem) {
       return { passed: false, reason: whenPrefix(test) + problem, run };
@@ -47,6 +56,12 @@ export async function checkChallenge(challenge: Challenge, playerCode: string): 
 function withSetup(challenge: Challenge, test: ChallengeTest | undefined, playerCode: string): string {
   const setup = fillPlaceholders(challenge.setup ?? "", test?.values ?? {});
   return setup ? setup + "\n" + playerCode : playerCode;
+}
+
+// How many lines the setup adds before the player's code (0 if there's none).
+// Filling in a test's values never adds lines, so the template can be counted.
+function countSetupLines(challenge: Challenge): number {
+  return challenge.setup ? challenge.setup.split("\n").length : 0;
 }
 
 // True if `word` appears in `code` as a whole word: "for" matches "for i in ..."

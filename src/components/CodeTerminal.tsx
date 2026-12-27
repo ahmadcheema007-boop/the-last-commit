@@ -3,10 +3,14 @@
 // Used by both the challenge screen and the boss fight.
 // Whatever is put between <CodeTerminal> and </CodeTerminal> (the verdict)
 // appears under the Run button.
-import { useState, type ReactNode } from "react";
-import Editor from "@monaco-editor/react";
+import { useRef, useState, type ReactNode } from "react";
+import Editor, { type OnMount } from "@monaco-editor/react";
 import { checkChallenge, type CheckResult } from "../engine/checker";
 import type { Challenge } from "../types";
+
+// The editor and Monaco itself, as Monaco hands them to onMount.
+type MonacoEditor = Parameters<OnMount>[0];
+type Monaco = Parameters<OnMount>[1];
 
 type CodeTerminalProps = {
   challenge: Challenge; // the starter code, the locked lines and the tests
@@ -17,26 +21,52 @@ type CodeTerminalProps = {
 
 function CodeTerminal({ challenge, onChecked, disabled = false, children }: CodeTerminalProps) {
   const [code, setCode] = useState(challenge.starter);
-  const [run, setRun] = useState<CheckResult["run"]>(undefined); // for the console
+  const [result, setResult] = useState<CheckResult | null>(null); // for the console
   const [running, setRunning] = useState(false);
+
+  // The editor, plus its error-line highlight (a Monaco "decoration").
+  const editorRef = useRef<MonacoEditor | null>(null);
+  const monacoRef = useRef<Monaco | null>(null);
+  const highlight = useRef<ReturnType<MonacoEditor["createDecorationsCollection"]> | null>(null);
+
+  // Marks one line red in the editor and scrolls to it, or clears the mark.
+  function markLine(line: number | undefined) {
+    const editor = editorRef.current;
+    const monaco = monacoRef.current;
+    if (!editor || !monaco) return;
+    highlight.current?.clear();
+    if (line === undefined) return;
+    highlight.current = editor.createDecorationsCollection([
+      {
+        range: new monaco.Range(line, 1, line, 1),
+        options: { isWholeLine: true, className: "error-line", linesDecorationsClassName: "error-line-marker" },
+      },
+    ]);
+    editor.revealLineInCenterIfOutsideViewport(line);
+  }
 
   async function handleRun() {
     setRunning(true);
+    markLine(undefined);
     onChecked(null); // clear the old verdict while the new run is going
-    let result: CheckResult;
+    let checked: CheckResult;
     try {
-      result = await checkChallenge(challenge, code);
+      checked = await checkChallenge(challenge, code);
     } catch (err) {
-      result = {
+      checked = {
         passed: false,
         reason: "Something went wrong while checking your code.",
         run: { ok: false, output: "", error: String(err) },
       };
     }
-    setRun(result.run);
+    setResult(checked);
     setRunning(false);
-    onChecked(result);
+    markLine(checked.error?.line);
+    onChecked(checked);
   }
+
+  const run = result?.run;
+  const setupLines = challenge.setup ? challenge.setup.split("\n").length : 0;
 
   return (
     <section className="terminal">
@@ -53,8 +83,13 @@ function CodeTerminal({ challenge, onChecked, disabled = false, children }: Code
           language="python"
           theme="vs-dark"
           value={code}
-          onChange={(value) => setCode(value ?? "")}
-          onMount={(_editor, monaco) => {
+          onChange={(value) => {
+            setCode(value ?? "");
+            markLine(undefined); // the code changed, so the old mark may be wrong
+          }}
+          onMount={(editor, monaco) => {
+            editorRef.current = editor;
+            monacoRef.current = monaco;
             // If JetBrains Mono finishes loading after the editor appears,
             // re-measure so the cursor lines up with the letters.
             document.fonts.ready.then(() => monaco.editor.remeasureFonts());
@@ -77,7 +112,23 @@ function CodeTerminal({ challenge, onChecked, disabled = false, children }: Code
 
       <div className="console">
         <pre>{run?.output}</pre>
-        {run?.error && <pre className="console-error">{run.error}</pre>}
+        {result?.error ? (
+          // A Python error: the plain-English version is in the verdict above.
+          // Python's own message is one click away, because reading real errors
+          // is a skill worth learning.
+          <details className="real-error">
+            <summary>Show the real error</summary>
+            <pre className="console-error">{result.error.realError}</pre>
+            {setupLines > 0 && (
+              <p className="real-error-note">
+                Python also counts the Archive's {setupLines} locked line{setupLines > 1 ? "s" : ""} at
+                the top, so its line numbers are {setupLines} higher than the editor's.
+              </p>
+            )}
+          </details>
+        ) : (
+          run?.error && <pre className="console-error">{run.error}</pre>
+        )}
       </div>
     </section>
   );
