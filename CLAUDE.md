@@ -53,7 +53,9 @@ Screens and components:
   (/panels, dev only), `PanelTestPage` (/panel-test), `CharactersPage` (/characters).
 - `src/components/` — `Panel` (art, words, effects, ambient overlay), `Caption`,
   `SpeechBubble`, `CodeTerminal` (Monaco + Run + console), `HintPanel` (ECHO / Mara),
-  `SoundControls` (mute and volume, bottom-left on every screen).
+  `SoundControls` (mute and volume, bottom-left on every screen), `LoadingScreen`
+  ("Reconnecting to the Archive..." while Pyodide loads, or a retry if it fails),
+  `SmallScreenNote` ("best played on a computer", phones and small windows only).
 - `src/cutscene/` — SVG character rigs (skeleton, poses, Noor); only used by the
   /characters test page so far.
 

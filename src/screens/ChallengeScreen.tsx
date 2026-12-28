@@ -3,6 +3,7 @@
 import { useState } from "react";
 import CodeTerminal from "../components/CodeTerminal";
 import HintPanel, { type Helper } from "../components/HintPanel";
+import SmallScreenNote from "../components/SmallScreenNote";
 import type { CheckResult } from "../engine/checker";
 import { playSound } from "../engine/sounds";
 import type { Challenge } from "../types";
@@ -26,36 +27,41 @@ function ChallengeScreen({ challenge, helper, onNext }: ChallengeScreenProps) {
   }
 
   return (
-    <div className="challenge-grid">
-      {/* Left column: a comic panel with the story and the lesson */}
-      <section className="panel">
-        <h2 className="panel-title">{challenge.title}</h2>
-        <p className="caption">{challenge.goal}</p>
-        <h3 className="lesson-heading">Lesson recap</h3>
-        <p className="lesson">{challenge.lesson}</p>
-        <HintPanel
-          helper={helper}
-          hints={challenge.hints}
-          challengeId={challenge.id}
-          glance={challenge.echoGlance}
-        />
-      </section>
+    <>
+      {/* Phones and small windows only (see comic.css). */}
+      <SmallScreenNote />
+      <div className="challenge-grid">
+        {/* Left column: a comic panel with the story and the lesson */}
+        <section className="panel">
+          <h2 className="panel-title">{challenge.title}</h2>
+          <p className="caption">{challenge.goal}</p>
+          <h3 className="lesson-heading">Lesson recap</h3>
+          <p className="lesson">{challenge.lesson}</p>
+          <HintPanel
+            helper={helper}
+            hints={challenge.hints}
+            challengeId={challenge.id}
+            glance={challenge.echoGlance}
+          />
+        </section>
 
-      {/* Right column: the Archive terminal, with the verdict under the Run button */}
-      <CodeTerminal challenge={challenge} onChecked={handleChecked} remember>
-        {check &&
-          (check.passed ? (
-            <div className="verdict-row">
-              <div className="stamp">ACCESS GRANTED</div>
-              <button className="run-button next-button" onClick={onNext}>
-                Next
-              </button>
-            </div>
-          ) : (
-            <div className="fail-caption">{check.reason}</div>
-          ))}
-      </CodeTerminal>
-    </div>
+        {/* Right column: the Archive terminal, with the verdict under the Run button */}
+        <CodeTerminal challenge={challenge} onChecked={handleChecked} remember>
+          {check &&
+            (check.passed ? (
+              <div className="verdict-row">
+                <div className="stamp">ACCESS GRANTED</div>
+                {/* autoFocus: keyboard players can press Enter or Space to go on. */}
+                <button className="run-button next-button" onClick={onNext} autoFocus>
+                  Next
+                </button>
+              </div>
+            ) : (
+              <div className="fail-caption">{check.reason}</div>
+            ))}
+        </CodeTerminal>
+      </div>
+    </>
   );
 }
 

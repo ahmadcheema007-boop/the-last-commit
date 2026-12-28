@@ -14,9 +14,11 @@ const TIME_LIMIT_MS = 2000;
 
 let worker: Worker;
 let readyPromise: Promise<void>;
+let ready = false; // true once Python has loaded in the current worker
 
-// Starts a new worker and records when Python inside it is ready. 
+// Starts a new worker and records when Python inside it is ready.
 function startWorker() {
+    ready = false;
     worker = new Worker(new URL("./pythonWorker.ts", import.meta.url), {
         type: "module",
     });
@@ -25,6 +27,7 @@ function startWorker() {
         const onMessage = (event: MessageEvent) => {
             if (event.data.type === "ready") {
                 worker.removeEventListener("message", onMessage);
+                ready = true;
                 resolve();
             } else if (event.data.type === "load-error") {
                 worker.removeEventListener("message", onMessage);
@@ -40,6 +43,12 @@ startWorker();
 // Let the game show "Archive online" when Python has loaded.
 export function whenReady(): Promise<void> {
     return readyPromise;
+}
+
+// True if Python can run code right now. False while it's loading: at the
+// start, and for a few seconds after a time-out restarts the worker.
+export function isReady(): boolean {
+    return ready;
 }
 
 // Runs player code. Ends with a result, or a time-out after 2 seconds.

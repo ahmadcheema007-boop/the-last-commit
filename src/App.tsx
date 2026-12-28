@@ -3,6 +3,8 @@
 // the recap screen. Progress is saved after every finished step.
 import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
+import { loader } from "@monaco-editor/react";
+import { panelImagePath, preloadImage } from "./engine/panelImage";
 import { getGameState, resetGameState, updateGameState, useGameState } from "./engine/gameState";
 import { whenReady } from "./engine/runner";
 import { unlockAudio } from "./engine/audio";
@@ -15,6 +17,7 @@ import {
   type SoundCue,
   type SoundState,
 } from "./engine/sounds";
+import LoadingScreen from "./components/LoadingScreen";
 import SoundControls from "./components/SoundControls";
 import type { Helper } from "./components/HintPanel";
 import BeginScreen from "./screens/BeginScreen";
@@ -211,17 +214,47 @@ const challengeSteps = steps.filter((step) => step.type === "challenge");
 // How many boss phases the episode has, for "Clean hits: 2 of 3" on the recap.
 const bossPhases = steps.reduce((sum, step) => sum + (step.type === "boss" ? step.phases.length : 0), 0);
 
+// The images a step shows first: a scene's first two panels, or the boss's
+// portrait. Loaded early, so they're there the moment the step starts.
+function firstImages(step: EpisodeStep | undefined): string[] {
+  if (step?.type === "scene") {
+    return step.panels.slice(0, 2).flatMap((panel) => (panel.image ? [panelImagePath(panel.image)] : []));
+  }
+  if (step?.type === "boss") return [step.portrait];
+  return [];
+}
+
+// Is Python ready to run the player's code?
+type Archive = "loading" | "ready" | "failed";
+
 function App() {
   const [status, setStatus] = useState("Archive loading...");
+  const [archive, setArchive] = useState<Archive>("loading");
   const [index, setIndex] = useState(0);
   const [begun, setBegun] = useState(false); // false = show "CLICK TO BEGIN"
   const [started, setStarted] = useState(false); // false = show the title screen
 
   useEffect(() => {
     whenReady()
-      .then(() => setStatus("Archive fragment online"))
-      .catch((err) => setStatus("Archive failed to load: " + String(err)));
+      .then(() => {
+        setStatus("Archive fragment online");
+        setArchive("ready");
+      })
+      .catch((err) => {
+        setStatus("Archive failed to load: " + String(err));
+        setArchive("failed");
+      });
+    // The title screen's town picture, so it's ready behind CLICK TO BEGIN.
+    preloadImage("/assets/heroes/town.jpg");
   }, []);
+
+  // Load this step's first images and the next step's early. (This step's
+  // matter too: CONTINUE can start anywhere.)
+  useEffect(() => {
+    for (const path of [...firstImages(steps[index]), ...firstImages(steps[index + 1])]) {
+      preloadImage(path);
+    }
+  }, [index]);
 
   // The loops and music. A scene sets its own, panel by panel (the hum stops at
   // the blackout), so this handles everything else:
@@ -252,6 +285,9 @@ function App() {
   const begin = useCallback(() => {
     unlockAudio();
     setBegun(true);
+    // Start downloading the code editor now, during the intro and the story,
+    // so the first challenge opens without waiting for it.
+    loader.init().catch(() => {}); // if it fails, the editor tries again when it appears
   }, []);
 
   // useCallback keeps these the same functions between renders, so TitleScreen's
@@ -277,7 +313,10 @@ function App() {
 
   // Pick the screen for the current step.
   let screen;
-  if (step === undefined) {
+  if ((step?.type === "challenge" || step?.type === "boss") && archive !== "ready") {
+    // Code needs Python. Until it has loaded: "Reconnecting to the Archive...".
+    screen = <LoadingScreen failed={archive === "failed"} />;
+  } else if (step === undefined) {
     // Past the last step (the end card): what the player learned.
     screen = <RecapScreen recap={recap} bossPhases={bossPhases} onPlayAgain={newGame} />;
   } else if (step.type === "scene") {

@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import CodeTerminal from "../components/CodeTerminal";
 import HintPanel, { type Helper } from "../components/HintPanel";
+import SmallScreenNote from "../components/SmallScreenNote";
 import SpeechBubble from "../components/SpeechBubble";
 import type { CheckResult } from "../engine/checker";
 import { EMPTY_BOSS_STATS, getGameState, updateBossStats } from "../engine/gameState";
@@ -336,6 +337,8 @@ function BossScreen({ boss, helper, onDone }: BossScreenProps) {
           </div>
         </header>
 
+        {/* Phones and small windows only (see comic.css). */}
+        <SmallScreenNote />
         <div className="challenge-grid">
           <section className="panel">
             <Sparks left={sparks} />

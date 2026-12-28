@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import Panel from "../components/Panel";
-import { panelImagePath } from "../engine/panelImage";
+import { panelImagePath, preloadImage } from "../engine/panelImage";
 import { playPanelSounds, playSoundState, soundAfter, type SoundState } from "../engine/sounds";
 import type { Scene } from "../types";
 
@@ -68,11 +68,13 @@ function StoryScreen({ scene, soundAtStart, onDone }: StoryScreenProps) {
   }, [index, scene, soundAtStart]);
 
   // When the panel changes: go back to the top (phones can scroll), and load the
-  // next image early so it's ready before it slides in.
+  // next two images early so they're ready before they slide in, even if the
+  // player clicks quickly.
   useEffect(() => {
     screenRef.current?.scrollTo(0, 0);
-    const nextImage = scene.panels[index + 1]?.image;
-    if (nextImage) new Image().src = panelImagePath(nextImage);
+    for (const next of scene.panels.slice(index + 1, index + 3)) {
+      if (next.image) preloadImage(panelImagePath(next.image));
+    }
   }, [index, scene]);
 
   // Clicking a button normally gives it keyboard focus, and then Space would
@@ -82,7 +84,9 @@ function StoryScreen({ scene, soundAtStart, onDone }: StoryScreenProps) {
   return (
     <div className="story-screen" ref={screenRef}>
       <div className="story-frame">
-        <p className="scene-heading">{scene.heading}</p>
+        {/* Scenes that carry straight on from the last one have no heading:
+            then there's no empty line above the panel either. */}
+        {scene.heading && <p className="scene-heading">{scene.heading}</p>}
 
         <div className="story-stage" onClick={goForward}>
           {/* AnimatePresence keeps the old panel around until it has slid out.
@@ -100,7 +104,16 @@ function StoryScreen({ scene, soundAtStart, onDone }: StoryScreenProps) {
             {index + 1} / {scene.panels.length}
           </span>
           <button className="story-hint" onMouseDown={keepFocus} onClick={goForward}>
-            {isLast ? "Continue ▶" : "Click or press Space ▶"}
+            {isLast ? (
+              "Continue ▶"
+            ) : (
+              <>
+                {/* comic.css shows one of these: "Tap" on touchscreens, the
+                    mouse and keyboard words everywhere else. */}
+                <span className="hint-mouse">Click or press Space ▶</span>
+                <span className="hint-touch">Tap ▶</span>
+              </>
+            )}
           </button>
         </div>
       </div>
