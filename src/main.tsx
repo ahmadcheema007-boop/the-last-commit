@@ -4,22 +4,24 @@ import './index.css'
 import App from './App.tsx'
 
 // Test pages have their own address; every other address is the game.
-// import() loads a test page only when it's asked for, so players never
-// download it.
+// import() loads a test page only when it's asked for.
 async function choosePage() {
-  // Developer-only: `import.meta.env.DEV` is false in the built version, so Vite
-  // leaves this page out of the live site completely.
-  if (import.meta.env.DEV && window.location.pathname === '/panels') {
-    return (await import('./screens/PanelsPage.tsx')).default
+  // Developer-only: `import.meta.env.DEV` is true under `npm run dev` and false
+  // in the built version (`npm run build`, what Vercel deploys). In the built
+  // version this whole block can never run, so Vite leaves the test pages out
+  // completely: on the live site /panels, /characters and /panel-test are just
+  // the game.
+  if (import.meta.env.DEV) {
+    switch (window.location.pathname) {
+      case '/panels':
+        return (await import('./screens/PanelsPage.tsx')).default
+      case '/characters':
+        return (await import('./screens/CharactersPage.tsx')).default
+      case '/panel-test':
+        return (await import('./screens/PanelTestPage.tsx')).default
+    }
   }
-  switch (window.location.pathname) {
-    case '/characters':
-      return (await import('./screens/CharactersPage.tsx')).default
-    case '/panel-test':
-      return (await import('./screens/PanelTestPage.tsx')).default
-    default:
-      return App
-  }
+  return App
 }
 const Page = await choosePage()
 

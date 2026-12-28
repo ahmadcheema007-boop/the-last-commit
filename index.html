@@ -4,8 +4,44 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>THE LAST COMMIT</title>
-    <!-- Fonts: Bangers (titles) and JetBrains Mono (body, code). Both SIL OFL; see CREDITS.md -->
+    <title>THE LAST COMMIT · Learn Python in a sci-fi mystery</title>
+    <meta
+      name="description"
+      content="A motion-comic mystery where you write real Python in your browser to free a girl trapped in a time loop. Episode 1: variables, if/else and loops."
+    />
+    <!-- The colour of the browser's bar on phones: the game's night sky. -->
+    <meta name="theme-color" content="#0f1626" />
+
+    <!-- Link previews (LinkedIn, Facebook, Slack, Discord...): the title, text and
+         picture shown when someone shares the link. %SITE_URL% becomes the site's
+         full address when it's built (see vite.config.ts). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="THE LAST COMMIT" />
+    <meta property="og:title" content="THE LAST COMMIT · Episode 1: The Loop" />
+    <meta
+      property="og:description"
+      content="A motion-comic mystery where you write real Python in your browser to free a girl trapped in a time loop. Free to play, no sign-up."
+    />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/assets/heroes/town.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1344" />
+    <meta property="og:image:height" content="756" />
+    <meta
+      property="og:image:alt"
+      content="The snowy town of Kestrel Falls at night under green northern lights. A giant screen on a grain elevator reads: IS ANYONE THERE?"
+    />
+    <!-- The same for X (Twitter), which reads its own tags: a large picture card. -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="THE LAST COMMIT · Episode 1: The Loop" />
+    <meta
+      name="twitter:description"
+      content="A motion-comic mystery where you write real Python in your browser to free a girl trapped in a time loop."
+    />
+    <meta name="twitter:image" content="%SITE_URL%/assets/heroes/town.jpg" />
+
+    <!-- Fonts: Fraunces (titles), Bangers (comic lettering) and JetBrains Mono (body, code).
+         All SIL OFL; see CREDITS.md -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,6 +50,7 @@
     />
   </head>
   <body>
+    <noscript>THE LAST COMMIT is a game that runs in your browser, so it needs JavaScript turned on.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -49,8 +49,9 @@ Screens and components:
   step, saves progress, and sets the loops and music for non-scene steps.
 - `src/screens/` — `BeginScreen` (CLICK TO BEGIN, unlocks audio), `TitleScreen`
   (TV intro, START / CONTINUE / NEW GAME), `StoryScreen`, `ChallengeScreen`,
-  `BossScreen`, `RecapScreen`. Test pages, not part of the game: `PanelsPage`
-  (/panels, dev only), `PanelTestPage` (/panel-test), `CharactersPage` (/characters).
+  `BossScreen`, `RecapScreen`. Test pages, not part of the game, only under
+  `npm run dev` (left out of the build): `PanelsPage` (/panels), `PanelTestPage`
+  (/panel-test), `CharactersPage` (/characters).
 - `src/components/` — `Panel` (art, words, effects, ambient overlay), `Caption`,
   `SpeechBubble`, `CodeTerminal` (Monaco + Run + console), `HintPanel` (ECHO / Mara),
   `SoundControls` (mute and volume, bottom-left on every screen), `LoadingScreen`
