@@ -24,14 +24,20 @@ function BeginScreen({ onBegin }: BeginScreenProps) {
   }, [onBegin]);
 
   return (
+    // The first moment of the TV intro: the title screen's own opening layers,
+    // in the same order (its dark blue shading, then its faint static), so
+    // after the click its black opening carries straight on with no change.
     <div className="begin-screen">
-      <div className="begin-panel">
-        <p className="begin-episode">THE LAST COMMIT · EPISODE 1</p>
+      <div className="title-overlay" aria-hidden="true" />
+      <div className="title-static begin-static" aria-hidden="true" />
+      <div className="begin-content">
+        {/* Styled like the title screen's tagline and status line. */}
+        <p className="title-tagline begin-episode">THE LAST COMMIT · EPISODE 1</p>
         {/* autoFocus: Enter or Space presses it straight away. */}
         <button className="begin-button" onClick={onBegin} autoFocus>
-          CLICK TO BEGIN
+          Click to begin
         </button>
-        <p className="begin-note">Sound on · or press Enter or Space</p>
+        <p className="status begin-note">Sound on · or press Enter or Space</p>
       </div>
     </div>
   );

@@ -1692,60 +1692,101 @@
 }
 
 /* ---------- Begin screen ("CLICK TO BEGIN") ---------- */
-/* The night sky and halftone dots from <body>, with one comic panel in the middle. */
+/* The first moment of the TV intro: the same black screen the title screen
+   opens with. BeginScreen reuses its layers: .title-overlay (the dark blue
+   shading) and .title-static (at the 14% opacity the title's static starts
+   at), so when the click starts the intro, nothing changes colour. On top,
+   centred: the episode line, CLICK TO BEGIN in the title's red neon, and the
+   amber note. */
 .begin-screen {
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background:
-    radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.7) 100%),
-    radial-gradient(rgba(232, 32, 42, 0.18) 1.5px, transparent 2px) 0 0 / 12px 12px,
-    var(--night);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  text-align: center;
+  background: #000;
+  overflow: hidden; /* .title-static is bigger than the screen */
 }
-.begin-panel {
+.begin-static {
+  opacity: 0.14;
+}
+.begin-content {
+  position: relative;
+  z-index: 1; /* above the static */
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 18px;
-  padding: 36px 44px 28px;
-  background: var(--paper);
-  border: 6px solid var(--ink);
-  box-shadow: 10px 10px 0 var(--ink);
-  rotate: -1.5deg; /* a slightly tilted panel, like a page pinned up */
-  text-align: center;
 }
-.begin-episode {
-  margin: 0;
-  font-size: 12px;
+
+/* "THE LAST COMMIT · EPISODE 1": the title screen's tagline style
+   (.title-tagline), smaller and dimmer so it stays quiet. */
+.title-tagline.begin-episode {
+  font-size: clamp(12px, 1.4vw, 14px);
   letter-spacing: 0.25em;
-  color: var(--text-dark);
+  opacity: 0.7;
 }
+
+/* CLICK TO BEGIN: the same neon as the big title (.app-title): Fraunces,
+   letters drawn as a red outline with a red glow. Smaller than the title. */
 .begin-button {
-  padding: 14px 34px 10px;
-  font-family: var(--font-title);
-  font-size: clamp(32px, 6vw, 56px);
+  padding: 8px 20px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(30px, 6vw, 64px);
   letter-spacing: 3px;
-  line-height: 1;
-  color: var(--ink);
-  background: var(--caption);
-  border: 4px solid var(--ink);
-  box-shadow: 6px 6px 0 var(--ink);
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 2px #e8202a;
+  text-shadow:
+    0 0 6px rgba(232, 32, 42, 0.9),
+    0 0 18px rgba(232, 32, 42, 0.6),
+    0 0 40px rgba(232, 32, 42, 0.35);
+  background: none;
+  border: none;
   cursor: pointer;
-  animation: begin-pulse 1.6s ease-in-out infinite;
+  /* A slow, gentle glow pulse: brighter and back, every 3 seconds. */
+  animation: begin-glow 3s ease-in-out infinite;
 }
-.begin-button:hover { background: var(--amber); }
-.begin-button:active { translate: 3px 3px; box-shadow: 3px 3px 0 var(--ink); }
-.begin-button:focus-visible { outline: 3px solid var(--danger); outline-offset: 5px; }
-.begin-note {
+@keyframes begin-glow {
+  0%, 100% {
+    text-shadow:
+      0 0 6px rgba(232, 32, 42, 0.9),
+      0 0 18px rgba(232, 32, 42, 0.6),
+      0 0 40px rgba(232, 32, 42, 0.35);
+  }
+  50% {
+    text-shadow:
+      0 0 8px rgba(255, 60, 70, 1),
+      0 0 26px rgba(232, 32, 42, 0.8),
+      0 0 60px rgba(232, 32, 42, 0.5);
+  }
+}
+/* Hover lights it up fully (the same brightest glow the title ends on). */
+.begin-button:hover {
+  -webkit-text-stroke-color: #ff3c46;
+}
+/* The keyboard outline: the game's yellow, clear against the black and red. */
+.begin-button:focus-visible {
+  outline: 3px solid var(--caption);
+  outline-offset: 6px;
+}
+
+/* "Sound on · or press Enter or Space": the amber .status style (like
+   ARCHIVE FRAGMENT ONLINE), without its space underneath. */
+.status.begin-note {
   margin: 0;
-  font-size: 13px;
-  color: var(--text-dark);
 }
-@keyframes begin-pulse {
-  0%, 100% { scale: 1; }
-  50% { scale: 1.05; }
+
+/* Reduced motion: the glow stays, but doesn't pulse. (.title-static already
+   stops jittering in the title screen's own reduced-motion rule.) */
+@media (prefers-reduced-motion: reduce) {
+  .begin-button {
+    animation: none;
+  }
 }
 
 /* ---------- Ambient effects (moving light and weather over the art) ---------- */
@@ -1947,8 +1988,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ambient,
   .ambient::before,
-  .ambient::after,
-  .begin-button {
+  .ambient::after {
     animation: none;
   }
   .ambient-snow,

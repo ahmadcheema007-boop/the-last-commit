@@ -83,7 +83,9 @@ tests, hints). The engine reads and plays it. New episodes = new data files, not
 5. ECHO hints (3 tiers, tier-3 tracking), friendly errors, localStorage saving — done
 6. The look: synthesized sound effects and music, CLICK TO BEGIN screen, ambient
    panel effects, CREDITS.md audio section — done
-7. Playtest, polish, launch prep (README, trailer, launch) — next
+7. Playtest, polish (loading screen, keyboard and accessibility, smoother effects,
+   phone note), launch files (README, CREDITS, share tags, dev pages left out of
+   the build) — done. The trailer and the launch itself are the developer's.
 
 Still to do after Session 7:
 - Add the 28 missing panel images (made with Gemini) to `public/assets/panels/`
