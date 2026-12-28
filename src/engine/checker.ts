@@ -98,7 +98,11 @@ function findProblem(challenge: Challenge, test: ChallengeTest, run: RunResult):
     const actual = run.output.trim();
     const expected = test.expectOutput.trim();
     if (actual !== expected) {
+      if (actual === "" && expected.includes("\n")) {
+        return `Nothing was printed. Expected ${expected.split("\n").length} lines, starting with "${expected.split("\n")[0]}".`;
+      }
       if (actual === "") return `Nothing was printed. Expected: ${expected}`;
+      if (expected.includes("\n") || actual.includes("\n")) return describeLineDifference(expected, actual);
       return `Expected the output "${expected}", but got "${actual}".`;
     }
   }
@@ -114,6 +118,25 @@ function findProblem(challenge: Challenge, test: ChallengeTest, run: RunResult):
   }
 
   return null;
+}
+
+// For output with several lines (like 0 to 59), quoting all of it would fill the
+// screen. Instead, point at the first line that's different: a line that's
+// wrong, one that's missing at the end, or one too many.
+function describeLineDifference(expected: string, actual: string): string {
+  const want = expected.split("\n");
+  const got = actual.split("\n");
+  let i = 0;
+  while (i < want.length && i < got.length && want[i] === got[i]) i++;
+  const lines = (n: number) => `${n} line${n === 1 ? "" : "s"}`;
+
+  if (i >= want.length) {
+    return `Your output has ${lines(got.length)}, but it should stop after ${lines(want.length)}. The extra line ${i + 1} is "${got[i]}".`;
+  }
+  if (i >= got.length) {
+    return `Your output stops after ${lines(got.length)}, but it should have ${lines(want.length)}. The missing line ${i + 1} is "${want[i]}".`;
+  }
+  return `Line ${i + 1} of the output should be "${want[i]}", but it's "${got[i]}".`;
 }
 
 // Turns a Python type and value into friendly words, e.g. "the text 'Noor'".

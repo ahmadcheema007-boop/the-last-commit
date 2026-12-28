@@ -299,6 +299,7 @@ function BossScreen({ boss, helper, onDone }: BossScreenProps) {
       setMara({ text: line, hint });
       setRestarts(restarts + 1);
       setSparks(MAX_SPARKS);
+      setCheck(null); // the fresh terminal starts without the old error under it
       setEffect(null);
     });
   }
